@@ -1,0 +1,36 @@
+{
+  "name": "global-radio-bot",
+  "version": "1.0.0",
+  "description": "Discord bot that plays real radio in voice channels: longwave, mediumwave (AM), shortwave, FM, VHF/UHF through public KiwiSDR and OpenWebRX receivers, plus ~50k internet radio stations",
+  "main": "index.js",
+  "scripts": {
+    "start": "node --no-deprecation --disable-warning=ExperimentalWarning index.js",
+    "start:dev": "node --trace-deprecation --trace-warnings --disable-warning=ExperimentalWarning index.js",
+    "lint": "npx eslint --no-fix .",
+    "receivers": "node ./utils/radio/cli.js receivers",
+    "record": "node ./utils/radio/cli.js record",
+    "updateall": "npx npm-check-updates -u && npm i"
+  },
+  "author": "YOUR_NAME",
+  "license": "MIT",
+  "dependencies": {
+    "@discordjs/voice": "^0.19.2",
+    "discord.js": "^14.27.0",
+    "dotenv": "^17.4.2",
+    "ffmpeg-static": "^5.2.0",
+    "module-alias": "^2.3.4",
+    "opusscript": "^0.0.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.11.0",
+    "globals": "^17.12.0"
+  },
+  "_moduleAliases": {
+    "@root": ".",
+    "@functions": "./utils/functions",
+    "@utils": "./utils",
+    "@config": "./utils/config",
+    "@radio": "./utils/radio"
+  }
+}

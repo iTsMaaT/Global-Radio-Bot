@@ -1,0 +1,144 @@
+{
+    // Warn if the configuration is not part of the base configuration
+    "warnForConfigNotInBaseConfig": true,
+
+    /*
+    Types of activities with their corresponding IDs
+    - Playing:   0
+    - Streaming: 1
+    - Listening: 2
+    - Watching:  3
+    - Custom:    4
+    - Competing: 5
+    */
+    // {guildCount}, {sessionCount} and {receiverCount} are replaced
+    "activities": [
+        { "type": 2, "name": "the airwaves" },
+        { "type": 4, "name": "📻 /fm /am /tune /stream" },
+        { "type": 4, "name": "Tuned in {sessionCount} voice channels" },
+        { "type": 4, "name": "{receiverCount} receivers around the world" },
+        { "type": 4, "name": "Currently in {guildCount} guilds" }
+    ],
+    // How often the activity changes (ms)
+    "activityRotationInterval": 60000,
+
+    "defaultEmbedColors": {
+        "success": "#00FF00",
+        "error": "#FF0000",
+        "warning": "#FFFF00",
+        "info": "#FFFFFF"
+    },
+
+    "timeZone": "America/Toronto",
+    "locale": "en-US",
+
+    "defaultSuperuserState": false,
+
+    // Base cooldown time for commands (in milliseconds)
+    "baseCommandCooldown": 3000,
+
+    // Log rate-limited events
+    "logRateLimited": false,
+
+    "radio": {
+        // null = system "ffmpeg" if it's on the PATH, else the one from the ffmpeg-static package
+        "ffmpegPath": null,
+        // Sent to every public service the bot talks to (receivers, Radio Browser, OpenStreetMap).
+        // Running your own copy? Use your own bot's name and a way to reach you, like
+        // "MyRadioBot/1.0 (+https://github.com/you/your-repo)": OpenStreetMap's usage policy asks for an identifying
+        // User-Agent, and service operators can contact you instead of blocking the bot
+        "userAgent": "GlobalRadioBot/1.0 (Discord radio bot)",
+        // Name shown in the user list of the KiwiSDR / OpenWebRX receivers the bot listens to. Running your own copy?
+        // Change it to your bot's name, so receiver owners can tell copies apart (keep it short, no spaces)
+        "receiverIdent": "GlobalRadioBot",
+
+        "defaultVolume": 100,
+        "maxVolume": 200,
+        // Leave the voice channel once nobody else has been in it for this long (ms)
+        "leaveWhenAloneAfter": 60000,
+        // Seconds of silence (no data from the source) before switching to the next receiver / reconnecting
+        "stallTimeoutSeconds": 20,
+        // Receivers tried for one /tune before giving up
+        "maxReceiverTries": 8,
+        // Be gentle with volunteers' receivers: servers on the same frequency share one connection, the bot opens at most
+        // this many connections per receiver (KiwiSDRs have 4-8 slots), and at most maxReceiverConnections in all
+        "maxSlotsPerReceiver": 1,
+        "maxReceiverConnections": 150,
+        // Internet stream reconnect attempts in a row before giving up
+        "maxStreamRetries": 5,
+
+        // FFmpeg audio filter applied to receiver (SDR) audio. Empty string for none
+        "sdrAudioFilter": "highpass=f=60",
+
+        "directory": {
+            // KiwiSDR receivers (0-30 MHz), with live user counts
+            "kiwiListUrl": "http://rx.linkfanel.net/kiwisdr_com.js",
+            // OpenWebRX receivers (anything their SDR covers, often FM and VHF/UHF), probed for their band profiles
+            "receiverbookUrl": "https://www.receiverbook.de/map",
+            "kiwiRefreshMinutes": 10,
+            "openWebRxRefreshMinutes": 360,
+            // Parallel status.json requests when probing OpenWebRX receivers
+            "probeConcurrency": 30
+        },
+
+        "openWebRx": {
+            /*
+            Receivers have band "profiles": switching profile changes what EVERY listener of that receiver hears.
+            - "alone":  only switch when nobody else is listening (default, polite)
+            - "always": always switch
+            - "never":  only use receivers already on a profile that covers the frequency
+            */
+            "profileSwitch": "alone"
+        },
+
+        // How far (km) an FM/VHF/UHF receiver can be from the listener and still count as "local".
+        // Further than that, FM falls back to the station's internet stream
+        "maxLocalDistanceKm": {
+            "fm": 120,
+            "vhf": 250
+        },
+
+        // Receiver ranking: how many km of distance a receiver's track record (from data/bot.db) is worth.
+        // A receiver that always worked moves up to ~100 km closer, one that keeps failing up to ~300 km further
+        "reliabilityWeightKm": 400,
+
+        // Seek / scan (⏪ ⏩ buttons, /seek, /scan)
+        "seek": {
+            // A channel this many dB above the quietest one seen during the seek counts as a signal
+            "thresholdDb": 10,
+            // KiwiSDR: anything this strong (dBm, S7 = -79) counts as a signal right away
+            "strongDbm": -80,
+            // Channels tried before giving up
+            "maxSteps": 150
+        },
+        // Time the scan stays on each signal (s)
+        "scanDwellSeconds": 15,
+
+        // Favorites per user, history entries kept per server
+        "maxFavorites": 50,
+        "historySize": 50,
+
+        // Shortwave broadcast schedules (/whatson), from EiBi. {season} = a26, b26...
+        "schedule": {
+            "url": "http://www.eibispace.de/dx/sked-{season}.csv",
+            "refreshDays": 7
+        },
+
+        // /decode (FT8, APRS, AIS, NAVTEX, SSTV, fax... decoded by OpenWebRX receivers). Each run uses a receiver slot:
+        // maxSessions caps how many run at once across all servers. disabled: decoder ids to turn off, like ["ais"]
+        "decode": {
+            "defaultMinutes": 5,
+            "maxMinutes": 30,
+            "maxSessions": 3,
+            "disabled": []
+        },
+
+        // Radio Browser (internet radio directory). null = pick a mirror automatically
+        "radioBrowserServer": null,
+        // Search radius for /stations nearby and the FM internet fallback (km)
+        "nearbyRadiusKm": 100,
+
+        // OpenStreetMap geocoding (place names -> coordinates). Max 1 request per second, results are cached
+        "nominatimUrl": "https://nominatim.openstreetmap.org"
+    }
+}
