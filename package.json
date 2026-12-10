@@ -11,7 +11,7 @@
     "record": "node ./utils/radio/cli.js record",
     "updateall": "npx npm-check-updates -u && npm i"
   },
-  "author": "YOUR_NAME",
+  "author": "iTsMaaT",
   "license": "MIT",
   "dependencies": {
     "@discordjs/voice": "^0.19.2",
