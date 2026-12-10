@@ -4,11 +4,11 @@ Global Radio Bot was written with **Claude**, an AI model made by [Anthropic](ht
 
 ## Inspiration
 
-The bot is inspired by [WD-40](https://github.com/iTsMaaT/WD-40) by iTsMaaT, and follows its project layout: slash commands and events in folders, a JSONC config, the logger and the embed helpers.
+The bot is inspired by [WD-40](https://github.com/iTsMaaT/WD-40), and follows its project layout: slash commands and events in folders, a JSONC config, the logger and the embed helpers.
 
 ## What Claude wrote
 
-All of the radio-specific code was written by Claude, including:
+All of the radio-specific code was written by Claude and manually checked, including:
 
 - the receiver clients: KiwiSDR and OpenWebRX websocket protocols, IMA ADPCM audio and waterfall decoding
 - receiver discovery, ranking, failover and the track record of each receiver
@@ -20,4 +20,4 @@ All of the radio-specific code was written by Claude, including:
 
 ## How it was checked
 
-During development, Claude tested features against live public receivers and real data sources (KiwiSDR, OpenWebRX, NOAA, EiBi, Radio Browser), ran mocked Discord interactions and linted the code. Some features could not be confirmed live and are marked as experimental in [SUPPORTED_SIGNALS.md](SUPPORTED_SIGNALS.md). AI-written code can contain mistakes: please report problems as issues.
+During development, Claude tested features against live public receivers and real data sources (KiwiSDR, OpenWebRX, NOAA, EiBi, Radio Browser), ran mocked Discord interactions and linted the code. Some features could not be confirmed live and are marked as experimental in [SUPPORTED_SIGNALS.md](SUPPORTED_SIGNALS.md). It was then manually reviewed and tested by me.
