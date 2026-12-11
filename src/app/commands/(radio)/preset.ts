@@ -16,7 +16,7 @@ const presetChoices = choices((ctx) => searchPresets(ctx.interaction.options.get
 $: SlashCommand("Famous signals: mystery stations, time signals, aviation, ham radio, clear-channel AM...", { contexts: [InteractionContextType.Guild] });
 export default async function preset({ interaction }: ChatInputCommandContext) {
     const signal = $param(ApplicationCommandOptionType.String, {
-        description: "Pick one, or type a category: time, aviation, ham, maritime, broadcast, local...",
+        description: "Pick one, or type a category: mystery, time, aviation, maritime, broadcast, ham, cb, local",
         required: true,
         autocomplete: presetChoices,
     });

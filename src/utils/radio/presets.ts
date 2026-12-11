@@ -17,15 +17,16 @@ export type Preset = {
 };
 
 
-const CATEGORIES: Record<Category, { name: string, emoji: string }> = {
-    mystery: { name: "Mystery & military", emoji: "🕵️" },
-    time: { name: "Time signals", emoji: "⏱️" },
-    aviation: { name: "Aviation", emoji: "✈️" },
-    maritime: { name: "Maritime", emoji: "⚓" },
-    broadcast: { name: "Broadcast", emoji: "📻" },
-    amateur: { name: "Ham radio", emoji: "🎙️" },
-    cb: { name: "CB radio", emoji: "🚚" },
-    local: { name: "Local VHF/UHF", emoji: "📡" },
+/** "tag" is the short prefix shown in /preset's autocomplete: typing the start of it lists that category */
+const CATEGORIES: Record<Category, { name: string, tag: string, emoji: string }> = {
+    mystery: { name: "Mystery & military", tag: "Mystery", emoji: "🕵️" },
+    time: { name: "Time signals", tag: "Time", emoji: "⏱️" },
+    aviation: { name: "Aviation", tag: "Aviation", emoji: "✈️" },
+    maritime: { name: "Maritime", tag: "Maritime", emoji: "⚓" },
+    broadcast: { name: "Broadcast", tag: "Broadcast", emoji: "📻" },
+    amateur: { name: "Ham radio", tag: "Ham", emoji: "🎙️" },
+    cb: { name: "CB radio", tag: "CB", emoji: "🚚" },
+    local: { name: "Local VHF/UHF", tag: "Local", emoji: "📡" },
 };
 
 const MOSCOW = { lat: 55.8, lon: 37.6 };
@@ -138,7 +139,20 @@ function getPreset(id: string): Preset | undefined {
 }
 
 /**
- * Up to 25 presets matching a query (name, frequency, description or category). Without a query, a mix of every category.
+ * True when a typed word is the start of the category's tag, key or a word of its name ("ti" -> time, "milit" -> mystery)
+ * @param category
+ * @param word
+ */
+function categoryStartsWith(category: Category, word: string): boolean {
+    const { name, tag } = CATEGORIES[category];
+    return [category, tag, ...name.split(/[^a-z0-9]+/i)].some((candidate) => candidate && candidate.toLowerCase().startsWith(word));
+}
+
+/**
+ * Up to 25 presets matching a query. Without a query, a mix of every category.
+ * When the first word starts a category's name ("time", "ham 40m", "broad"), that whole category comes first
+ * (filtered by the other words), so typing a category reveals the presets the 25 choice limit hid.
+ * Other matches on name, frequency or description follow.
  * @param query
  */
 function searchPresets(query: string): Preset[] {
@@ -151,22 +165,22 @@ function searchPresets(query: string): Preset[] {
             for (const group of groups) if (group[i] && mixed.length < 25) mixed.push(group[i]);
         return mixed;
     }
-    const words = needle.split(/\s+/);
-    const inCategory = (preset: Preset) => words.every((word) => `${CATEGORIES[preset.category].name} ${preset.category} ${preset.name}`.toLowerCase().includes(word));
-    const matches = PRESETS.filter((preset) => {
-        const text = `${preset.name} ${preset.frequency} ${preset.description} ${CATEGORIES[preset.category].name} ${preset.category}`.toLowerCase();
-        return words.every((word) => text.includes(word));
-    });
-    // Category and name matches first ("time" -> time signals before descriptions mentioning "night-time")
-    return [...matches.filter(inCategory), ...matches.filter((preset) => !inCategory(preset))].slice(0, 25);
+    const [first, ...rest] = needle.split(/\s+/);
+    const searchable = (preset: Preset) => `${preset.name} ${preset.frequency} ${preset.mode} ${preset.description} ${CATEGORIES[preset.category].name} ${CATEGORIES[preset.category].tag} ${preset.category}`.toLowerCase();
+    const byCategory = PRESETS.filter((preset) => categoryStartsWith(preset.category, first) && rest.every((word) => searchable(preset).includes(word)));
+    const byText = PRESETS.filter((preset) => [first, ...rest].every((word) => searchable(preset).includes(word)));
+    // Name matches before description matches ("time" -> time signals before descriptions mentioning "night-time")
+    const inName = (preset: Preset) => [first, ...rest].every((word) => preset.name.toLowerCase().includes(word));
+    return [...new Set([...byCategory, ...byText.filter(inName), ...byText])].slice(0, 25);
 }
 
 /**
- * "⏱️ WWV time signal (10 MHz)"
+ * "⏱️ Time · WWV time signal (10 MHz)"
  * @param preset
  */
 function presetLabel(preset: Preset): string {
-    return `${CATEGORIES[preset.category].emoji} ${preset.name}`;
+    const { emoji, tag } = CATEGORIES[preset.category];
+    return `${emoji} ${tag} · ${preset.name}`;
 }
 
 export { PRESETS, CATEGORIES, getPreset, searchPresets, presetLabel };

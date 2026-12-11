@@ -14,6 +14,7 @@ import logger from "./log";
  * - history: what each server played recently
  * - receiver_stats: how each public receiver behaved (used to rank them)
  * - broadcast_schedule: EiBi shortwave schedule of the current season
+ * - blocklist: users, servers, receivers and stream domains the bot owner blocked (/block)
  */
 
 // Resolved from the project root: this file runs from the build output, not from src/
@@ -99,6 +100,15 @@ function getDb(): DatabaseSync {
             valid_to   TEXT
         );
         CREATE INDEX IF NOT EXISTS broadcast_schedule_khz ON broadcast_schedule (khz);
+
+        -- Blocked by the bot owner with /block. kind: user | guild | receiver | stream. value: id, receiver host or stream domain
+        CREATE TABLE IF NOT EXISTS blocklist (
+            kind     TEXT NOT NULL,
+            value    TEXT NOT NULL,
+            reason   TEXT,
+            added_at INTEGER NOT NULL,
+            PRIMARY KEY (kind, value)
+        );
 
         -- Decoders each OpenWebRX receiver has (digital voice, FT8, APRS...), learned when connecting
         CREATE TABLE IF NOT EXISTS receiver_modes (

@@ -104,6 +104,22 @@ function acquire(receiver: { url: string, type: "kiwisdr" | "openwebrx" }, tunin
     return lease;
 }
 
+/**
+ * Drops every connection to receivers matching a test (a receiver was blocked): their listeners move on to other receivers.
+ * @param matches Receiver URL -> whether to drop it
+ * @param reason
+ * @returns Connections dropped
+ */
+function closeMatching(matches: (url: string) => boolean, reason: string): number {
+    let count = 0;
+    for (const connection of [...connections.values()]) {
+        if (!matches(connection.url)) continue;
+        count++;
+        for (const lease of [...connection.leases]) lease.finish(new Error(reason));
+    }
+    return count;
+}
+
 /** @returns */
 function stats(): { connections: number, listeners: number, shared: number } {
     let listeners = 0;
@@ -246,4 +262,4 @@ class Lease extends EventEmitter {
     }
 }
 
-export { acquire, refusal, shareable, stats, Lease };
+export { acquire, refusal, shareable, openTo, closeMatching, stats, Lease };

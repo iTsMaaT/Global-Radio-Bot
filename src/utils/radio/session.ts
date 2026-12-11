@@ -7,6 +7,7 @@ import {
 import config from "../config/configUtils";
 import logger from "../log";
 import { PcmTranscoder, StreamDecoder } from "./audio";
+import { StreamRefused } from "./streamSafety";
 import { Tuner } from "./tuner";
 import * as digital from "./digital";
 import { formatFrequency, bandFor, channelGrid, nextChannel } from "./bands";
@@ -41,6 +42,8 @@ export type StreamSource = {
     note?: string;
     /** FM frequency it stands in for */
     frequency?: number;
+    /** Listener location it was found for (FM): lets the "Over the air" button find receivers */
+    place?: import("./geo").Place | null;
 };
 export type Source = (SdrSource | StreamSource) & { requestedBy: string };
 
@@ -52,7 +55,8 @@ const sessions: Map<string, RadioSession> = new Map();
  * One guild's radio: a voice connection, an audio player and whatever is tuned in.
  *
  * Events: "notice" (string): something listeners should know (receiver switched, stream lost...),
- * "scan" (number): the scan stopped on a frequency, "scanend" (string | null): the scan stopped (why), "destroyed".
+ * "scan" (number): the scan stopped on a frequency, "scanend" (string | null): the scan stopped (why), "destroyed",
+ * "receiverlimit": a receiver session reached receiverSessionLimitMinutes (play.ts frees the receiver or asks).
  */
 class RadioSession extends EventEmitter {
     declare guild: Guild;
@@ -82,6 +86,10 @@ class RadioSession extends EventEmitter {
     declare connection: VoiceConnection;
     /** Set once play.ts forwards this session's notices to the text channel */
     declare noticesHooked?: boolean;
+    /** Fires "receiverlimit" when a receiver session has run for receiverSessionLimitMinutes */
+    declare receiverLimitTimer: NodeJS.Timeout | null;
+    /** Pending "Still listening?" question: stops the session when it runs out */
+    declare checkin: { message: import("discord.js").Message | null, timer: NodeJS.Timeout } | null;
 
     /**
      * @param channel
@@ -119,6 +127,8 @@ class RadioSession extends EventEmitter {
         
         this.scan = null;
         this.muted = false;
+        this.receiverLimitTimer = null;
+        this.checkin = null;
 
         const stallSeconds = config.get("radio")?.stallTimeoutSeconds ?? 20;
         this.player = createAudioPlayer({
@@ -196,6 +206,7 @@ class RadioSession extends EventEmitter {
         this.signal = null;
         this.streamTitle = null;
         this.lastTalker = null;
+        this.clearReceiverLimit();
         const tuner = this.tuner;
         this.tuner = null;
         tuner?.removeAllListeners();
@@ -235,6 +246,7 @@ class RadioSession extends EventEmitter {
         this.startedAt = Date.now();
         const tuner = new Tuner({ frequency: source.frequency, mode: source.mode, candidates: source.candidates });
         this.tuner = tuner;
+        this.armReceiverLimit();
         const filter = config.get("radio")?.sdrAudioFilter || undefined;
 
         tuner.on("audio", (pcm, rate) => {
@@ -285,6 +297,31 @@ class RadioSession extends EventEmitter {
         });
     }
 
+    /**
+     * (Re)starts the countdown of receiverSessionLimitMinutes, after which "receiverlimit" fires. Someone in an idle
+     * channel shouldn't hold a volunteer's receiver for days.
+     */
+    armReceiverLimit() {
+        this.clearReceiverLimit();
+        const minutes = config.get("radio")?.receiverSessionLimitMinutes ?? 120;
+        if (!(minutes > 0)) return;
+        this.receiverLimitTimer = setTimeout(() => {
+            this.receiverLimitTimer = null;
+            if (this.source?.type === "sdr" && !this.destroyed) this.emit("receiverlimit");
+        }, minutes * 60000);
+    }
+
+    /** Cancels the receiver session countdown and any pending "Still listening?" question. */
+    clearReceiverLimit() {
+        clearTimeout(this.receiverLimitTimer ?? undefined);
+        this.receiverLimitTimer = null;
+        const checkin = this.checkin;
+        this.checkin = null;
+        if (!checkin) return;
+        clearTimeout(checkin.timer);
+        checkin.message?.edit({ components: [] }).catch(() => null);
+    }
+
     /** Drops the current receiver and moves on to the next one. */
     nextReceiver() {
         if (!this.tuner?.client) return false;
@@ -332,7 +369,9 @@ class RadioSession extends EventEmitter {
             audio.once("end", (error) => {
                 const reason = error?.message?.replace(/^Failed to open input: /, "");
                 if (error) logger.radio(`[${this.guild.name}] Stream ${source.url} failed: ${reason}`);
-                fail(new Error(reason ? `the stream failed (${reason.slice(0, 150)})` : "the stream ended"));
+                // Only refusals are explained: other errors ("connection refused", "timed out"...) would tell whoever
+                // typed the URL what answers at that address. The details are in the log
+                fail(new Error(error instanceof StreamRefused ? error.message : error ? "the stream couldn't be played" : "the stream ended"));
             });
         });
     }

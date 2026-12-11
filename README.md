@@ -25,7 +25,7 @@ See [SUPPORTED_SIGNALS.md](SUPPORTED_SIGNALS.md) for every kind of signal the bo
 
 | Command | |
 | --- | --- |
-| `/fm 101.1 [location]` | FM station near you |
+| `/fm 101.1 [location]` | FM station near you: its internet stream when the bot is sure which one it is (better sound, no receiver slot used), else over the air. 📡 **Over the air** switches to the real signal |
 | `/am 680 [location]` | AM band, longwave (`/am 198`) or shortwave broadcast (`/am 9395`); bare numbers are kHz |
 | `/tune <frequency> [mode] [location] [receiver]` | Any frequency and mode (AM, SAM, USB, LSB, CW, NFM, WFM, and through OpenWebRX: DMR, D-Star, YSF, NXDN, M17, FreeDV, DRM, DAB+, HD Radio). `6070 kHz`, `14.2 MHz`, `198k`, `121.5` |
 | `/decode start <mode> [frequency] [minutes] [location]` · `/decode stop` | Decode data signals into a live message: FT8/FT4/WSPR/JS8 (call signs, countries, distances), APRS, AIS, NAVTEX, RTTY, Morse; SSTV and weather fax are posted as pictures. No voice channel needed, one per server |
@@ -42,11 +42,13 @@ See [SUPPORTED_SIGNALS.md](SUPPORTED_SIGNALS.md) for every kind of signal the bo
 | `/stations nearby [location] [name] [radius]` / `/stations search [name] [genre] [country] [language]` | List stations, pick one from the menu |
 | `/location set/show/clear` | Save your location (city, `lat, lon` or Maidenhead grid). A city is enough: its name appears in now-playing messages |
 | `/nowplaying` · `/volume` · `/stop` | Now playing has buttons: stop, volume, refresh, ⭐ save; for receivers also ⏪ seek, ◀️ ▶️ step, ⏩ seek, other receiver, 🌊 waterfall, 🔎 scan. It also shows what EiBi says is scheduled on the frequency |
+| `/mydata view` · `/mydata erase` | What the bot stores about you (location, favorites, history entries), and deleting all of it |
 | `/help` · `/ping` | |
+| `/block add/remove/list` | Bot owner only (`OWNER_ID` and `SUPERUSER_WHITELIST`; hidden from non-admins): block a user, server, receiver or stream domain. Applies right away: the bot leaves a blocked server, listeners move off a blocked receiver, blocked streams stop |
 
 Without a unit, whole numbers are kHz (`198`, `6070`) except 76–108 (FM), and numbers under 30 or with decimals are MHz (`14.2`, `101.1`, `162.55`).
 
-The bot leaves when nobody has been in its channel for a minute (`radio.leaveWhenAloneAfter`).
+The bot leaves when nobody has been in its channel for a minute (`radio.leaveWhenAloneAfter`). After two hours on a receiver (`radio.receiverSessionLimitMinutes`), FM switches to the station's internet stream when it's known for sure, and anything else asks "Still listening?" and stops after 5 minutes without an answer (`radio.stillListeningTimeoutMinutes`).
 
 ## Setup
 
@@ -83,19 +85,28 @@ npm run record -- 98.1 20 --location "Toronto" --out chfi.wav
 
 `src/utils/config/config.jsonc`, section `radio`: volumes, receiver list URLs and refresh intervals, how far an FM/VHF receiver may be (`maxLocalDistanceKm`), the OpenWebRX profile switching policy (`openWebRx.profileSwitch`: `alone` / `always` / `never`), the audio filter applied to receiver audio, how much a receiver's track record counts (`reliabilityWeightKm`), seek sensitivity (`seek`), scan dwell time, favorites/history limits, the EiBi URL, `/decode` limits and disabled decoders (`decode`), and so on.
 
-Data is stored in `data/bot.db` (SQLite, via Node's built-in `node:sqlite`): saved user locations, favorites, per-server history, receiver track records, the EiBi schedule and the probed OpenWebRX receiver cache (so restarts don't wait for probing). Old `users.json` / `openwebrx.json` files are imported automatically on first start and renamed to `*.json.migrated`.
+Data is stored in `data/bot.db` (SQLite, via Node's built-in `node:sqlite`): saved user locations, favorites, per-server history (deleted after `radio.historyRetentionDays`, 90 by default, and when the bot is removed from a server), receiver track records, the EiBi schedule and the probed OpenWebRX receiver cache (so restarts don't wait for probing). Old `users.json` / `openwebrx.json` files are imported automatically on first start and renamed to `*.json.migrated`.
 
 ## Responsible use
 
 - **Receivers belong to volunteers.** They pay for the equipment, the internet connection and the electricity. Keep the default limits (`maxSlotsPerReceiver`, `maxReceiverConnections`, `decode.maxSessions`), and if you run your own copy, set your own `receiverIdent` and `userAgent` with a way to reach you.
 - **Know what you may listen to.** Broadcast, amateur and CB radio can be received almost everywhere. Some countries forbid listening to or passing on other traffic, such as airband, marine, business or public-safety radio, and relaying it to a Discord server counts as passing it on. You are responsible for following the laws where you, the bot and your listeners are. See [SUPPORTED_SIGNALS.md](SUPPORTED_SIGNALS.md).
 - **Internet streams are copyrighted.** Relaying a station to your own server is like listening together. Running a large public instance that redistributes commercial stations can draw takedown requests.
-- **Users' locations are personal data.** `/location set` stores a user's location in `data/bot.db` to pick nearby receivers. A short version of it (place, region, country) appears in public messages, such as "received near Montreal, Quebec, Canada" in the now-playing message, so tell users to save a city rather than an address. `/location clear` deletes it. If you run a public instance, say so in a privacy policy (Discord requires one for verified bots), and never publish the `data/` folder.
+- **Users' locations are personal data.** `/location set` stores a user's location in `data/bot.db` to pick nearby receivers. A short version of it (place, region, country) appears in public messages, such as "received near Montreal, Quebec, Canada" in the now-playing message, so tell users to save a city rather than an address. `/location clear` deletes it, and `/mydata erase` deletes everything stored about a user. Never publish the `data/` folder.
 - **Don't use it to harass, track or intercept people.** Encrypted traffic, pagers and phone calls are deliberately not supported.
+
+## Running a public instance
+
+1. In `config.jsonc`, set `radio.userAgent` and `radio.receiverIdent` to your bot's name with a way to reach you.
+2. Fill in the placeholders in [PRIVACY.md](PRIVACY.md) and [TERMS.md](TERMS.md) (operator, contact, log retention), host them (a public GitHub repository works), and put their links in `privacyPolicyUrl` / `termsUrl` and in the Discord Developer Portal (General Information). Discord asks for both before verifying a bot (needed past 100 servers).
+3. Invite link permissions: **View Channels, Send Messages, Embed Links, Connect, Speak** (Attach Files for `/waterfall` and `/decode` pictures). Nothing else.
+4. Keep the limits low to start (`maxSessions` 50, `maxReceiverConnections` 40, `keepFreeKiwiSlots` 1, `receiverSessionLimitMinutes` 120) and raise them once you see how it's used. Leave `allowPrivateStreamUrls` off: stream URLs (typed in `/stream` or listed in Radio Browser) that lead to localhost or a private network are refused, redirects included, and FFmpeg may only use http(s).
+5. Set `supportServerUrl` so `/help` and error messages point people to your server. If a receiver owner asks you to stop using their receiver, `/block add receiver <url>`.
+6. Run it under a process manager that restarts it (pm2, systemd, Docker), keep your console logs no longer than PRIVACY.md says, and back up `data/bot.db`.
 
 ## Etiquette
 
-KiwiSDR and OpenWebRX receivers are run by volunteers and have few slots (a KiwiSDR has 4–8). The bot shows up as `GlobalRadioBot` in their user list (`radio.receiverIdent`), only switches an OpenWebRX band profile when nobody else is listening (by default), skips full receivers and leaves empty channels. Servers listening to the same frequency share one receiver connection, and the bot uses at most one slot per receiver (`maxSlotsPerReceiver`) and 150 connections in all (`maxReceiverConnections`). Seek and DAB programme changes are disabled on a connection while another server shares it. Many receivers have time limits: the bot then moves to the next receiver on its own.
+KiwiSDR and OpenWebRX receivers are run by volunteers and have few slots (a KiwiSDR has 4–8). The bot shows up as `GlobalRadioBot` in their user list (`radio.receiverIdent`), only switches an OpenWebRX band profile when nobody else is listening (by default), leaves at least one KiwiSDR slot free for people (`keepFreeKiwiSlots`, judged from the receiver list, which can be up to 10 minutes old), limits how long it holds a receiver (`receiverSessionLimitMinutes`) and leaves empty channels. FM plays the station's internet stream first when the bot is sure which one it is (`fmPreferStream`). Servers listening to the same frequency share one receiver connection, and the bot uses at most one slot per receiver (`maxSlotsPerReceiver`) and 40 connections in all (`maxReceiverConnections`). Seek and DAB programme changes are disabled on a connection while another server shares it. Many receivers have time limits: the bot then moves to the next receiver on its own.
 
 ## Limits
 

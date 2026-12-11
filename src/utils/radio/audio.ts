@@ -6,6 +6,7 @@ import {
 } from "node-av";
 import logger from "../log";
 import { userAgent } from "./http";
+import { checkStreamUrl } from "./streamSafety";
 
 // Everything ends up as Discord's raw format: 48 kHz, 16-bit, stereo
 const OUTPUT_FILTER = "aresample=48000,aformat=sample_fmts=s16:channel_layouts=stereo";
@@ -143,7 +144,7 @@ class PcmTranscoder extends EventEmitter {
 }
 
 /**
- * Plays an internet stream (Icecast, Shoutcast, HLS, plain files) as Discord's 48 kHz stereo PCM, in process.
+ * Plays an internet stream (Icecast, Shoutcast, HLS, files over http) as Discord's 48 kHz stereo PCM, in process.
  * Events: "start" when the first audio is decoded, "title" (string) when the ICY title changes,
  * "end" (Error | null) when the stream stops by itself.
  */
@@ -173,15 +174,17 @@ class StreamDecoder extends EventEmitter {
     async *decode(): AsyncGenerator<Buffer> {
         let input = null, decoder = null, graph = null, titleTimer = null, error = null;
         try {
-            const isHttp = /^https?:/i.test(this.url);
-            input = await Demuxer.open(this.url, {
+            // Public URLs only (throws a StreamRefused), after following redirects
+            const url = await checkStreamUrl(this.url);
+            if (this.closed) return;
+            input = await Demuxer.open(url, {
                 signal: this.abort.signal,
                 options: {
                     rw_timeout: "15000000",
-                    ...(isHttp ? {
-                        reconnect: "1", reconnect_streamed: "1", reconnect_on_network_error: "1", reconnect_delay_max: "5",
-                        user_agent: userAgent(), icy: "1",
-                    } : {}),
+                    // No file:, pipe:, concat: and the like, even through an HLS playlist or a redirect
+                    protocol_whitelist: "http,https,tcp,tls,crypto",
+                    reconnect: "1", reconnect_streamed: "1", reconnect_on_network_error: "1", reconnect_delay_max: "5",
+                    user_agent: userAgent(), icy: "1",
                 },
             });
             const stream = input.streams.find((candidate) => candidate.codecpar.codecType === AVMEDIA_TYPE_AUDIO);

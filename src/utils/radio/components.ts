@@ -155,6 +155,24 @@ async function handle(interaction: import("discord.js").MessageComponentInteract
             return interaction.reply({ embeds: [embedGenerator.info({ description: `📡 ${interaction.user} asked for another receiver, switching...` })] });
         case "refresh":
             return interaction.update(nowPlayingMessage(session));
+        case "air": {
+            // An FM station's internet stream -> the same frequency through a receiver near the listener
+            const source = session.source;
+            if (source?.type !== "stream" || !source.frequency) return interaction.update(nowPlayingMessage(session));
+            const frequency = source.frequency;
+            const place = source.place ?? userStore.getLocation(interaction.user.id);
+            if (!place) return interaction.reply({ embeds: [embedGenerator.warning("Set your location with `/location set` so I can find a receiver near you.")], flags: MessageFlags.Ephemeral });
+            return deferredPlay(interaction, () => tune(interaction, { frequency, mode: "wfm", place, stream: "never" }));
+        }
+        case "keep": {
+            // "Still listening?" after receiverSessionLimitMinutes
+            const checkin = session.checkin;
+            if (!checkin || checkin.message?.id !== interaction.message.id) return interaction.update({ components: [] });
+            session.checkin = null;
+            clearTimeout(checkin.timer);
+            session.armReceiverLimit();
+            return interaction.update({ embeds: [embedGenerator.info({ description: `👍 ${interaction.user} is still listening.` })], components: [] });
+        }
         case "program": {
             const client = session.tuner?.client;
             if (!interaction.isStringSelectMenu() || !client?.selectService) return interaction.update(nowPlayingMessage(session));

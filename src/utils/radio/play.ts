@@ -1,5 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, MessageFlags, StringSelectMenuBuilder, type MessageActionRowComponentBuilder } from "discord.js";
 import embedGenerator from "../helpers/embedGenerator";
+import config from "../config/configUtils";
+import * as blocklist from "../blocklist";
 import logger from "../log";
 import * as directory from "./directory";
 import * as radioBrowser from "./radioBrowser";
@@ -70,10 +72,15 @@ async function memberVoiceChannel(interaction: import("discord.js").ChatInputCom
  * @param channel
  */
 async function joinSession(interaction: import("discord.js").ChatInputCommandInteraction | import("discord.js").MessageComponentInteraction, channel: import("discord.js").VoiceBasedChannel): Promise<RadioSession> {
+    // Global cap (each session costs CPU here): servers already playing can keep retuning
+    const maxSessions = config.get("radio")?.maxSessions ?? 50;
+    if (maxSessions > 0 && !RadioSession.get(channel.guild.id) && RadioSession.all().length >= maxSessions)
+        throw new UserError(`I'm playing in as many voice channels as I can right now (${maxSessions}). Try again in a little while.`);
     const session = await RadioSession.join(channel, (interaction.channel?.isSendable() ? interaction.channel : null) as import("discord.js").GuildTextBasedChannel | null);
     if (!session.noticesHooked) {
         session.noticesHooked = true;
         session.on("notice", (text) => session.textChannel?.send({ embeds: [embedGenerator.info({ description: text })] }).catch(() => null));
+        session.on("receiverlimit", () => onReceiverLimit(session).catch((error) => logger.warning(`[${session.guild.name}] Receiver session limit: ${error.message}`)));
     }
     return session;
 }
@@ -115,10 +122,19 @@ async function pickReceivers({ frequency, mode, place, near = null, preferReceiv
  * @param [options.receiverUrl] Only this receiver
  * @param [options.preferReceiverUrl] Try this receiver first
  * @param [options.label] Preset name
+ * @param [options.stream] FM only: "prefer" plays the station's internet stream first when it's sure which one it is
+ * (fmPreferStream), "fallback" only when no receiver can play it, "never" over the air only
  */
-async function tune(interaction: import("discord.js").ChatInputCommandInteraction | import("discord.js").MessageComponentInteraction, { frequency, mode, place, near = null, receiverUrl = null, preferReceiverUrl = null, label }: { frequency: number; mode: import("./bands").Mode; place: import("./geo").Place | null; near?: { lat: number, lon: number } | null; receiverUrl?: string | null; preferReceiverUrl?: string | null; label?: string }): Promise<import("discord.js").InteractionEditReplyOptions> {
+async function tune(interaction: import("discord.js").ChatInputCommandInteraction | import("discord.js").MessageComponentInteraction, { frequency, mode, place, near = null, receiverUrl = null, preferReceiverUrl = null, label, stream = "fallback" }: { frequency: number; mode: import("./bands").Mode; place: import("./geo").Place | null; near?: { lat: number, lon: number } | null; receiverUrl?: string | null; preferReceiverUrl?: string | null; label?: string; stream?: "prefer" | "fallback" | "never" }): Promise<import("discord.js").InteractionEditReplyOptions> {
     const band = bandFor(frequency);
     const channel = await memberVoiceChannel(interaction);
+    const fmStream = band.kind === "fm" && place && stream !== "never" ? place : null;
+
+    // FM: the station's own internet stream sounds better and keeps volunteers' receiver slots free
+    if (fmStream && stream === "prefer" && !receiverUrl && config.get("radio")?.fmPreferStream !== false) {
+        const played = await playConfidentStream(interaction, channel, frequency, fmStream);
+        if (played) return played;
+    }
 
     let candidates;
     let localCandidates;
@@ -127,6 +143,7 @@ async function tune(interaction: import("discord.js").ChatInputCommandInteractio
         await directory.refresh();
         const receiver = directory.receiverByUrl(receiverUrl);
         if (!receiver) throw new UserError("I don't know that receiver. Pick one from the list, or use `/receivers` to see which ones cover a frequency.");
+        if (blocklist.blocked("receiver", receiver.url)) throw new UserError(`**${receiver.name}** isn't available on this bot. Pick another receiver.`);
         if (!directory.covers(receiver, frequency, mode)) throw new UserError(`**${receiver.name}** doesn't cover ${formatFrequency(frequency)} ${MODES[mode].name}.`);
         candidates = localCandidates = [{ ...receiver, distance: null }];
     } else {
@@ -134,12 +151,12 @@ async function tune(interaction: import("discord.js").ChatInputCommandInteractio
     }
 
     // FM without a receiver nearby: the station's internet stream
-    if (!localCandidates.length && band.kind === "fm" && place) {
+    if (!localCandidates.length && fmStream) {
         const nearest = candidates[0];
         const why = nearest?.distance != null
             ? `The closest receiver covering ${formatFrequency(frequency)} is ${Math.round(nearest.distance)} km away`
             : `No receiver covers ${formatFrequency(frequency)} near you`;
-        return await streamFallback(interaction, channel, frequency, place, why);
+        return await streamFallback(interaction, channel, frequency, fmStream, why);
     }
     if (!localCandidates.length) {
         if (range !== null && candidates.length)
@@ -153,7 +170,7 @@ async function tune(interaction: import("discord.js").ChatInputCommandInteractio
     try {
         await session.playSdr({ type: "sdr", frequency, mode, band, candidates: localCandidates, place, near, label, requestedBy: interaction.user.id });
     } catch (error) {
-        if (band.kind === "fm" && place) return await streamFallback(interaction, channel, frequency, place, `No receiver near you could play it (${error.message})`);
+        if (fmStream) return await streamFallback(interaction, channel, frequency, fmStream, `No receiver near you could play it (${error.message})`);
         throw new UserError(`Couldn't tune ${formatFrequency(frequency)}: ${error.message}.`);
     }
     recordHistory(session, interaction);
@@ -183,7 +200,7 @@ async function streamFallback(interaction: import("discord.js").ChatInputCommand
     const errors = [];
     for (const station of stations.slice(0, 3)) {
         try {
-            return await playStation(interaction, station, { channel, note: `${why}, so this is the station's internet stream.`, frequency });
+            return await playStation(interaction, station, { channel, note: `${why}, so this is the station's internet stream.`, frequency, place });
         } catch (error) {
             errors.push(`${station.name}: ${error.message}`);
         }
@@ -192,16 +209,104 @@ async function streamFallback(interaction: import("discord.js").ChatInputCommand
 }
 
 /**
+ * Internet streams known for sure to be the FM station on a frequency (matched by its website or call sign).
+ * @param frequency Hz
+ * @param place Listener location
+ */
+async function confidentStreams(frequency: number, place: import("./geo").Place): Promise<import("./radioBrowser").Station[]> {
+    const region = await withRegion(place);
+    const stations = await radioBrowser.findByFrequency(frequency, region).catch((error) => {
+        logger.warning(`Radio Browser lookup failed: ${error.message}`);
+        return [];
+    });
+    return stations.filter((station) => station.confident).slice(0, 2);
+}
+
+const STREAM_FIRST_NOTE = "This is the station's internet stream: it sounds better and leaves volunteers' receivers free for others. Press 📡 **Over the air** to hear the actual signal.";
+
+/**
+ * Plays an FM station's internet stream if it's known for sure, else returns null (the caller tunes a receiver).
+ * @param interaction
+ * @param channel
+ * @param frequency
+ * @param place
+ */
+async function playConfidentStream(interaction: import("discord.js").ChatInputCommandInteraction | import("discord.js").MessageComponentInteraction, channel: import("discord.js").VoiceBasedChannel, frequency: number, place: import("./geo").Place): Promise<import("discord.js").InteractionEditReplyOptions | null> {
+    for (const station of await confidentStreams(frequency, place)) {
+        try {
+            return await playStation(interaction, station, { channel, note: STREAM_FIRST_NOTE, frequency, place });
+        } catch (error) {
+            logger.radio(`Stream of ${station.name.trim()} didn't play, trying receivers: ${error.message}`);
+        }
+    }
+    return null;
+}
+
+/**
+ * A receiver session reached receiverSessionLimitMinutes: FM moves to the station's internet stream when it's known
+ * for sure, anything else asks "Still listening?" and stops when nobody answers in time.
+ * @param session
+ */
+async function onReceiverLimit(session: RadioSession) {
+    const source = session.source;
+    if (source?.type !== "sdr" || session.destroyed) return;
+    const limit = config.get("radio")?.receiverSessionLimitMinutes ?? 120;
+    const duration = limit >= 60 && limit % 60 === 0 ? `${limit / 60} hour${limit === 60 ? "" : "s"}` : `${limit} minutes`;
+
+    if (source.band.kind === "fm" && source.place) {
+        for (const station of await confidentStreams(source.frequency, source.place)) {
+            if (session.source !== source) return;
+            try {
+                await session.playStream({ type: "stream", url: station.url_resolved || station.url, name: station.name.trim(), station, frequency: source.frequency, place: source.place, note: STREAM_FIRST_NOTE, requestedBy: source.requestedBy });
+                if (station.stationuuid) radioBrowser.countClick(station.stationuuid);
+                await session.textChannel?.send(nowPlayingMessage(session, `🌐 After ${duration} on a receiver, I switched to the station's internet stream to free the volunteer's receiver for others.`) as import("discord.js").MessageCreateOptions).catch(() => null);
+                return;
+            } catch (error) {
+                logger.radio(`[${session.guild.name}] Stream of ${station.name.trim()} didn't play: ${error.message}`);
+                // playStream stopped the source: back to a receiver, then ask
+                if (session.destroyed) return;
+                try {
+                    await session.playSdr({ ...source, requestedBy: source.requestedBy });
+                } catch {
+                    return;
+                }
+                break;
+            }
+        }
+    }
+    if (session.source?.type !== "sdr" || session.destroyed) return;
+
+    const timeoutMinutes = config.get("radio")?.stillListeningTimeoutMinutes ?? 5;
+    const current = session.source;
+    const message = await session.textChannel?.send({
+        embeds: [embedGenerator.info({ description: `⏰ This has been playing through **${session.tuner?.receiver?.name ?? "a public receiver"}** for ${duration}. Still listening? Press the button within ${timeoutMinutes} minutes, or I'll stop to free the volunteer's receiver for others.` })],
+        components: [new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+            new ButtonBuilder().setCustomId("radio:keep").setEmoji("👍").setLabel("Still listening").setStyle(ButtonStyle.Primary),
+        )],
+    }).catch(() => null) ?? null;
+    session.checkin = {
+        message,
+        timer: setTimeout(() => {
+            if (session.source !== current || session.destroyed) return;
+            // Taken first, so destroy() doesn't strip the message
+            session.checkin = null;
+            message?.edit({ embeds: [embedGenerator.info({ description: "⏹️ Stopped to free the volunteer's receiver: nobody pressed **Still listening**." })], components: [] }).catch(() => null);
+            session.destroy();
+        }, timeoutMinutes * 60000),
+    };
+}
+
+/**
  * Plays a Radio Browser station.
  * @param interaction
  * @param station
  * @param [options]
  */
-async function playStation(interaction: import("discord.js").ChatInputCommandInteraction | import("discord.js").MessageComponentInteraction, station: import("./radioBrowser").Station, { channel, note, frequency }: { channel?: import("discord.js").VoiceBasedChannel, note?: string, frequency?: number } = {}): Promise<import("discord.js").InteractionEditReplyOptions> {
+async function playStation(interaction: import("discord.js").ChatInputCommandInteraction | import("discord.js").MessageComponentInteraction, station: import("./radioBrowser").Station, { channel, note, frequency, place }: { channel?: import("discord.js").VoiceBasedChannel, note?: string, frequency?: number, place?: import("./geo").Place | null } = {}): Promise<import("discord.js").InteractionEditReplyOptions> {
     const voiceChannel = channel ?? await memberVoiceChannel(interaction);
     const session = await joinSession(interaction, voiceChannel);
     try {
-        await session.playStream({ type: "stream", url: station.url_resolved || station.url, name: station.name.trim(), station, note, frequency, requestedBy: interaction.user.id });
+        await session.playStream({ type: "stream", url: station.url_resolved || station.url, name: station.name.trim(), station, note, frequency, place, requestedBy: interaction.user.id });
     } catch (error) {
         throw new UserError(`**${station.name.trim()}** didn't play: ${error.message}.`);
     }
@@ -367,6 +472,9 @@ function controls(session: RadioSession): ActionRowBuilder<MessageActionRowCompo
         button("refresh", "🔄"),
         button("save", "⭐", ButtonStyle.Secondary, "Save"),
     )];
+    // An FM station's internet stream: switch to the over the air signal
+    if (session.source?.type === "stream" && session.source.frequency && bandFor(session.source.frequency).kind === "fm")
+        rows.push(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(button("air", "📡", ButtonStyle.Primary, "Over the air")));
     if (session.source?.type === "sdr") {
         rows.push(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
             button("seekdown", "⏪"),

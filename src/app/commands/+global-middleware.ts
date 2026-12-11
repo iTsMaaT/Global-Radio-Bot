@@ -6,6 +6,8 @@ import embedGenerator from "../../utils/helpers/embedGenerator";
 import { getPermissionArrayNames } from "../../utils/functions/discordFunctions";
 import { settingsOf } from "../../utils/commandSettings";
 import { isInitialized } from "../../utils/startup";
+import * as access from "../../utils/access";
+import { supportLink } from "../../utils/links";
 
 // userId -> cooldown key (command name or "group:<name>") -> until (ms)
 const cooldowns = new Map<string, Record<string, number>>();
@@ -28,7 +30,7 @@ async function deny(interaction: ChatInputCommandInteraction, embed: EmbedBuilde
 }
 
 /**
- * Runs before every slash command: startup, superuser mode, blacklist, channel permissions and cooldowns.
+ * Runs before every slash command: startup, superuser mode, blocklist, channel permissions and cooldowns.
  * @param ctx
  */
 export async function beforeExecute(ctx: MiddlewareContext) {
@@ -40,7 +42,8 @@ export async function beforeExecute(ctx: MiddlewareContext) {
     if (!isInitialized()) return deny(interaction, embedGenerator.info("I'm still starting up, try again in a few seconds."));
     if (config.get("defaultSuperuserState") && interaction.user.id != process.env.OWNER_ID && !config.get("SUPERUSER_WHITELIST").includes(interaction.user.id))
         return deny(interaction, embedGenerator.error("The bot is in superuser mode."));
-    if (config.get("GLOBAL_BLACKLIST").includes(interaction.user.id)) return deny(interaction, embedGenerator.error("You are blacklisted from using this bot."));
+    const refused = access.refusal(interaction.user.id, interaction.guildId);
+    if (refused) return deny(interaction, embedGenerator.error(refused));
 
     if (interaction.inGuild()) {
         const needed: bigint[] = [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages, ...(settings.botPermissions ?? [])];
@@ -79,7 +82,7 @@ export async function afterExecute(ctx: MiddlewareContext) {
     if (!error) return;
     logger.error(error);
     const interaction = ctx.interaction;
-    const payload = { content: "", embeds: [embedGenerator.error("An error occurred while executing the command.")], components: [] };
+    const payload = { content: "", embeds: [embedGenerator.error({ description: ["An error occurred while executing the command.", supportLink("If it keeps happening, tell us on the {link}.")].filter(Boolean).join(" ") })], components: [] };
     if (interaction.deferred || interaction.replied) await interaction.editReply(payload).catch(() => null);
     else await interaction.reply({ ...payload, flags: MessageFlags.Ephemeral }).catch(() => null);
 }

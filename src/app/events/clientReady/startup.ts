@@ -3,6 +3,7 @@ import config from "../../../utils/config/configUtils";
 import logger from "../../../utils/log";
 import * as directory from "../../../utils/radio/directory";
 import * as schedule from "../../../utils/radio/schedule";
+import * as history from "../../../utils/radio/history";
 import { RadioSession } from "../../../utils/radio/session";
 import { markInitialized } from "../../../utils/startup";
 
@@ -38,6 +39,18 @@ export default async function startup(client: Client<true>) {
     console.log("Loading the receiver lists (KiwiSDR and OpenWebRX)...");
     directory.startAutoRefresh();
     schedule.startAutoRefresh();
+
+    // History past historyRetentionDays: deleted now and every day (also on each new entry)
+    const pruneHistory = () => {
+        try {
+            const deleted = history.prune();
+            if (deleted) logger.info(`Deleted ${deleted} history entries past the retention period`);
+        } catch (error) {
+            logger.warning(`Couldn't prune the history: ${error.message}`);
+        }
+    };
+    pruneHistory();
+    setInterval(pruneHistory, 24 * 3600 * 1000).unref();
 
     console.log("Discord.js version: " + version);
     config.set("SUPERUSER_WHITELIST", [...config.get("SUPERUSER_WHITELIST"), process.env.OWNER_ID].filter(Boolean));

@@ -39,6 +39,7 @@ function record(guildId: string, userId: string, source: import("./saved").Saved
             .run(guildId, userId, saved.title(source), JSON.stringify(source), Date.now());
         database.prepare("DELETE FROM history WHERE guild_id = ? AND id NOT IN (SELECT id FROM history WHERE guild_id = ? ORDER BY id DESC LIMIT ?)")
             .run(guildId, guildId, historySize());
+        prune();
     } catch (error) {
         logger.warning(`Couldn't save the history: ${error.message}`);
     }
@@ -65,4 +66,40 @@ function get(guildId: string, id: number): HistoryEntry | null {
     return source ? { id: Number(row.id), userId: row.user_id, title: row.title, source, playedAt: Number(row.played_at) } : null;
 }
 
-export { record, recent, get };
+/**
+ * Deletes entries older than historyRetentionDays.
+ * @returns Entries deleted
+ */
+function prune(): number {
+    const days = config.get("radio")?.historyRetentionDays ?? 90;
+    if (!(days > 0)) return 0;
+    return Number(getDb().prepare("DELETE FROM history WHERE played_at < ?").run(Date.now() - days * 86400000).changes);
+}
+
+/**
+ * @param userId
+ * @returns Entries this user started, on every server
+ */
+function countByUser(userId: string): number {
+    return Number((getDb().prepare("SELECT COUNT(*) AS count FROM history WHERE user_id = ?").get(userId) as { count: number }).count);
+}
+
+/**
+ * Deletes the entries a user started, on every server.
+ * @param userId
+ * @returns Entries deleted
+ */
+function forgetUser(userId: string): number {
+    return Number(getDb().prepare("DELETE FROM history WHERE user_id = ?").run(userId).changes);
+}
+
+/**
+ * Deletes a server's history (the bot was removed from it).
+ * @param guildId
+ * @returns Entries deleted
+ */
+function forgetGuild(guildId: string): number {
+    return Number(getDb().prepare("DELETE FROM history WHERE guild_id = ?").run(guildId).changes);
+}
+
+export { record, recent, get, prune, countByUser, forgetUser, forgetGuild };

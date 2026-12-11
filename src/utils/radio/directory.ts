@@ -7,6 +7,8 @@ import { bandFor, isDigital } from "./bands";
 import { profileCovers } from "./openwebrx";
 import * as receiverStats from "./receiverStats";
 import * as capabilities from "./capabilities";
+import * as pool from "./pool";
+import * as blocklist from "../blocklist";
 
 export type Receiver = {
     id: string;
@@ -224,11 +226,16 @@ function covers(receiver: Receiver, frequency: number, mode: import("./bands").M
 }
 
 /**
+ * Whether the bot may take a slot on a receiver. On KiwiSDRs it leaves keepFreeKiwiSlots free for people using the
+ * receiver's own website (as of the last receiver list refresh). Receivers the bot is already connected to always
+ * pass: the user count includes the bot, and sharing a connection costs no slot (pool.ts decides the rest).
  * @param receiver
  */
 function hasFreeSlot(receiver: Receiver): boolean {
     if (receiver.type !== "kiwisdr") return true;
-    return (receiver.usersMax ?? 0) > 0 && (receiver.users ?? 0) < receiver.usersMax!;
+    if (pool.openTo(receiver.url) > 0) return true;
+    const keepFree = Math.max(0, config.get("radio")?.keepFreeKiwiSlots ?? 1);
+    return (receiver.usersMax ?? 0) > 0 && (receiver.users ?? 0) + keepFree < receiver.usersMax!;
 }
 
 /**
@@ -245,7 +252,7 @@ function findReceivers({ frequency, mode, location, requires = [] }: { frequency
     const now = Date.now();
     const needs = [...new Set([...(isDigital(mode) ? [mode] : []), ...requires])];
     const usable = [...kiwis, ...openWebRx]
-        .filter((receiver) => covers(receiver, frequency, mode) && hasFreeSlot(receiver))
+        .filter((receiver) => covers(receiver, frequency, mode) && hasFreeSlot(receiver) && !blocklist.blocked("receiver", receiver.url))
         .filter((receiver) => !needs.length || (receiver.type === "openwebrx" && capabilities.supports(receiver.url, needs) !== false))
         .map((receiver) => ({
             ...receiver,
@@ -319,7 +326,7 @@ function markFailed(url: string, reason?: Error) {
  */
 function searchReceivers(query: string, limit: number = 25): Receiver[] {
     const needle = query.trim().toLowerCase();
-    const all = [...kiwis, ...openWebRx];
+    const all = [...kiwis, ...openWebRx].filter((receiver) => !blocklist.blocked("receiver", receiver.url));
     if (!needle) return all.slice(0, limit);
     return all.filter((receiver) => `${receiver.name} ${receiver.location ?? ""} ${receiver.url}`.toLowerCase().includes(needle)).slice(0, limit);
 }
