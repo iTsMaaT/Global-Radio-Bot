@@ -5,6 +5,9 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 dotenv.config({ quiet: true });
+// Each internet stream decoded by node-av waits on network reads in libuv's thread pool (4 threads by default).
+// Set before anything uses the pool; UV_THREADPOOL_SIZE in .env overrides it
+process.env.UV_THREADPOOL_SIZE ??= "32";
 
 // Imported after dotenv so they see the .env variables
 const { default: logger } = await import("#utils/log.js");

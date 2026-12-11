@@ -41,8 +41,6 @@
     "logRateLimited": false,
 
     "radio": {
-        // null = system "ffmpeg" if it's on the PATH, else the one from the ffmpeg-static package
-        "ffmpegPath": null,
         // Sent to every public service the bot talks to (receivers, Radio Browser, OpenStreetMap).
         // Running your own copy? Use your own bot's name and a way to reach you, like
         // "MyRadioBot/1.0 (+https://github.com/you/your-repo)": OpenStreetMap's usage policy asks for an identifying
@@ -67,7 +65,7 @@
         // Internet stream reconnect attempts in a row before giving up
         "maxStreamRetries": 5,
 
-        // FFmpeg audio filter applied to receiver (SDR) audio. Empty string for none
+        // FFmpeg (libavfilter) audio filter applied to receiver (SDR) audio. Empty string for none
         "sdrAudioFilter": "highpass=f=60",
 
         "directory": {

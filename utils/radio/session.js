@@ -6,13 +6,11 @@ import {
 } from "@discordjs/voice";
 import config from "#utils/config/configUtils.js";
 import logger from "#utils/log.js";
-import { spawnPcmTranscoder, spawnStream } from "./ffmpeg.js";
+import { PcmTranscoder, StreamDecoder } from "./audio.js";
 import { Tuner } from "./tuner.js";
 import * as digital from "./digital.js";
 import { formatFrequency, bandFor, channelGrid, nextChannel } from "./bands.js";
 
-// Input buffered for FFmpeg before receiver audio starts being dropped (the player is paused or stuck)
-const MAX_PENDING_INPUT = 1024 * 1024;
 // Time an internet stream gets to start playing
 const STREAM_START_TIMEOUT_MS = 20000;
 // Seek: the S-meter needs a moment after a retune, then it's averaged for a bit
@@ -65,9 +63,9 @@ class RadioSession extends EventEmitter {
         this.source = null;
         /** @type {Tuner | null} */
         this.tuner = null;
-        /** @type {import("node:child_process").ChildProcessWithoutNullStreams | null} */
-        this.ffmpeg = null;
-        this.ffmpegRate = 0;
+        /** @type {PcmTranscoder | StreamDecoder | null} What feeds the audio player */
+        this.audio = null;
+        this.audioRate = 0;
         /** @type {import("@discordjs/voice").AudioResource | null} */
         this.resource = null;
         /** @type {number | null} */
@@ -170,30 +168,26 @@ class RadioSession extends EventEmitter {
         this.tuner = null;
         tuner?.removeAllListeners();
         tuner?.stop();
-        this.killFfmpeg();
+        this.stopAudio();
         this.player.stop(true);
     }
 
-    killFfmpeg() {
-        const ffmpeg = this.ffmpeg;
-        this.ffmpeg = null;
-        this.ffmpegRate = 0;
+    stopAudio() {
+        const audio = this.audio;
+        this.audio = null;
+        this.audioRate = 0;
         this.resource = null;
-        if (!ffmpeg) return;
-        ffmpeg.stdout.removeAllListeners("data");
-        ffmpeg.stdin?.destroy();
-        ffmpeg.kill("SIGKILL");
+        audio?.removeAllListeners();
+        audio?.close();
     }
 
     /**
-     * @param {import("node:child_process").ChildProcessWithoutNullStreams} ffmpeg
+     * @param {PcmTranscoder | StreamDecoder} audio
      */
-    playFfmpeg(ffmpeg) {
-        this.ffmpeg = ffmpeg;
-        ffmpeg.on("error", (error) => logger.warning(`[${this.guild.name}] FFmpeg failed: ${error.message}`));
-        ffmpeg.stdin?.on("error", () => null);
-        ffmpeg.stdout.on("error", () => null);
-        this.resource = createAudioResource(ffmpeg.stdout, { inputType: StreamType.Raw, inlineVolume: true });
+    playAudio(audio) {
+        this.audio = audio;
+        audio.on("error", (error) => logger.warning(`[${this.guild.name}] Audio conversion failed: ${error.message}`));
+        this.resource = createAudioResource(audio.output, { inputType: StreamType.Raw, inlineVolume: true });
         this.resource.volume.setVolume(this.muted ? 0 : this.volume / 100);
         this.player.play(this.resource);
     }
@@ -214,12 +208,12 @@ class RadioSession extends EventEmitter {
 
         tuner.on("audio", (pcm, rate) => {
             if (generation !== this.generation) return;
-            if (!this.ffmpeg || this.ffmpegRate !== rate || this.ffmpeg.exitCode !== null) {
-                this.killFfmpeg();
-                this.ffmpegRate = rate;
-                this.playFfmpeg(spawnPcmTranscoder(rate, filter));
+            if (!(this.audio instanceof PcmTranscoder) || this.audioRate !== rate || this.audio.closed) {
+                this.stopAudio();
+                this.audioRate = rate;
+                this.playAudio(new PcmTranscoder(rate, filter));
             }
-            if (this.ffmpeg.stdin.writableLength < MAX_PENDING_INPUT) this.ffmpeg.stdin.write(pcm);
+            this.audio.write(pcm);
         });
         tuner.on("signal", (level) => this.signal = level);
         tuner.on("metadata", (meta) => {
@@ -287,17 +281,9 @@ class RadioSession extends EventEmitter {
      */
     startStream(generation, first) {
         const source = /** @type {StreamSource} */ (this.source);
-        const ffmpeg = spawnStream(source.url);
-        let stderr = "";
-        ffmpeg.stderr.setEncoding("utf8");
-        ffmpeg.stderr.on("data", (chunk) => {
-            stderr = (stderr + chunk).slice(-4000);
-            for (const match of chunk.matchAll(/StreamTitle\s*:\s*(.*)/g)) {
-                const title = match[1].trim().replace(/^'|';?$/g, "");
-                if (title && title !== this.streamTitle) this.streamTitle = title;
-            }
-        });
-        this.playFfmpeg(ffmpeg);
+        const audio = new StreamDecoder(source.url);
+        audio.on("title", (title) => this.streamTitle = title);
+        this.playAudio(audio);
 
         return new Promise((resolve, reject) => {
             const timer = setTimeout(() => fail(new Error("the stream didn't start")), STREAM_START_TIMEOUT_MS);
@@ -309,14 +295,14 @@ class RadioSession extends EventEmitter {
                     reject(error);
                 }
             };
-            ffmpeg.stdout.once("data", () => {
+            audio.once("start", () => {
                 clearTimeout(timer);
                 this.streamRetries = 0;
                 resolve();
             });
-            ffmpeg.once("exit", (code) => {
-                const reason = stderr.split("\n").map((line) => line.trim()).filter((line) => /error|failed|invalid|refused|not found|forbidden|\d{3}/i.test(line)).pop();
-                if (code !== 0) logger.radio(`[${this.guild.name}] Stream ${source.url} exited (${code}): ${reason ?? "no details"}`);
+            audio.once("end", (error) => {
+                const reason = error?.message?.replace(/^Failed to open input: /, "");
+                if (error) logger.radio(`[${this.guild.name}] Stream ${source.url} failed: ${reason}`);
                 fail(new Error(reason ? `the stream failed (${reason.slice(0, 150)})` : "the stream ended"));
             });
         });
@@ -326,8 +312,8 @@ class RadioSession extends EventEmitter {
     onIdle() {
         if (this.destroyed || !this.source) return;
         if (this.source.type === "sdr") {
-            // The next receiver audio respawns FFmpeg
-            this.killFfmpeg();
+            // The next receiver audio starts a new transcoder
+            this.stopAudio();
             return;
         }
         const maxRetries = config.get("radio")?.maxStreamRetries ?? 5;
@@ -338,7 +324,7 @@ class RadioSession extends EventEmitter {
         }
         this.streamRetries++;
         const generation = this.generation;
-        this.killFfmpeg();
+        this.stopAudio();
         setTimeout(() => {
             if (generation !== this.generation || this.destroyed) return;
             logger.radio(`[${this.guild.name}] Reconnecting to ${this.source.name} (try ${this.streamRetries})`);

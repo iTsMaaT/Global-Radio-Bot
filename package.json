@@ -4,6 +4,9 @@
   "description": "Discord bot that plays real radio in voice channels: longwave, mediumwave (AM), shortwave, FM, VHF/UHF through public KiwiSDR and OpenWebRX receivers, plus ~50k internet radio stations",
   "main": "index.js",
   "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
     "start": "node --no-deprecation --disable-warning=ExperimentalWarning index.js",
     "start:dev": "node --trace-deprecation --trace-warnings --disable-warning=ExperimentalWarning index.js",
@@ -18,7 +21,7 @@
     "@discordjs/voice": "^0.19.2",
     "discord.js": "^14.27.0",
     "dotenv": "^17.4.2",
-    "ffmpeg-static": "^5.2.0",
+    "node-av": "^7.1.0",
     "opusscript": "^0.0.8"
   },
   "devDependencies": {

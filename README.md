@@ -50,7 +50,7 @@ The bot leaves when nobody has been in its channel for a minute (`radio.leaveWhe
 
 ## Setup
 
-Needs Node.js 22+ and FFmpeg (the system one if it's on the PATH, else the `ffmpeg-static` package).
+Needs Node.js 22.18+. Audio goes through FFmpeg's libraries in process ([node-av](https://github.com/seydx/node-av)): `npm i` downloads them for your platform, no FFmpeg install needed.
 
 ```
 npm i
@@ -74,7 +74,7 @@ npm run record -- 98.1 20 --location "Toronto" --out chfi.wav
 
 ## Configuration
 
-`utils/config/config.jsonc`, section `radio`: FFmpeg path, volumes, receiver list URLs and refresh intervals, how far an FM/VHF receiver may be (`maxLocalDistanceKm`), the OpenWebRX profile switching policy (`openWebRx.profileSwitch`: `alone` / `always` / `never`), the audio filter applied to receiver audio, how much a receiver's track record counts (`reliabilityWeightKm`), seek sensitivity (`seek`), scan dwell time, favorites/history limits, the EiBi URL, `/decode` limits and disabled decoders (`decode`), and so on.
+`utils/config/config.jsonc`, section `radio`: volumes, receiver list URLs and refresh intervals, how far an FM/VHF receiver may be (`maxLocalDistanceKm`), the OpenWebRX profile switching policy (`openWebRx.profileSwitch`: `alone` / `always` / `never`), the audio filter applied to receiver audio, how much a receiver's track record counts (`reliabilityWeightKm`), seek sensitivity (`seek`), scan dwell time, favorites/history limits, the EiBi URL, `/decode` limits and disabled decoders (`decode`), and so on.
 
 Data is stored in `data/bot.db` (SQLite, via Node's built-in `node:sqlite`, Node 22.13+): saved user locations, favorites, per-server history, receiver track records, the EiBi schedule and the probed OpenWebRX receiver cache (so restarts don't wait for probing). Old `users.json` / `openwebrx.json` files are imported automatically on first start and renamed to `*.json.migrated`.
 
