@@ -32,6 +32,13 @@
     "timeZone": "America/Toronto",
     "locale": "en-US",
 
+    // Shown by /mydata and /help. Public instance: host PRIVACY.md and TERMS.md (e.g. on GitHub), put their links here
+    // and in the Discord Developer Portal (General Information). null = not shown
+    "privacyPolicyUrl": "https://github.com/iTsMaaT/Global-Radio-Bot/blob/master/PRIVACY.md",
+    "termsUrl": "https://github.com/iTsMaaT/Global-Radio-Bot/blob/master/TERMS.md",
+    // Invite to the bot's support server: shown in /help and in error messages. null = not shown
+    "supportServerUrl": "https://discord.gg/pqKE2QZrFM",
+
     "defaultSuperuserState": false,
 
     // Base cooldown time for commands (in milliseconds)
@@ -45,7 +52,7 @@
         // Running your own copy? Use your own bot's name and a way to reach you, like
         // "MyRadioBot/1.0 (+https://github.com/you/your-repo)": OpenStreetMap's usage policy asks for an identifying
         // User-Agent, and service operators can contact you instead of blocking the bot
-        "userAgent": "GlobalRadioBot/1.0 (Discord radio bot)",
+        "userAgent": "GlobalRadioBot/1.0 (https://github.com/iTsMaaT/Global-Radio-Bot)",
         // Name shown in the user list of the KiwiSDR / OpenWebRX receivers the bot listens to. Running your own copy?
         // Change it to your bot's name, so receiver owners can tell copies apart (keep it short, no spaces)
         "receiverIdent": "GlobalRadioBot",
@@ -61,7 +68,24 @@
         // Be gentle with volunteers' receivers: servers on the same frequency share one connection, the bot opens at most
         // this many connections per receiver (KiwiSDRs have 4-8 slots), and at most maxReceiverConnections in all
         "maxSlotsPerReceiver": 1,
-        "maxReceiverConnections": 150,
+        "maxReceiverConnections": 40,
+        // Voice channels the bot plays in at once, across all servers (each one decodes and encodes audio on this
+        // machine). Past this, new servers are told to try again later. 0 = no limit
+        "maxSessions": 50,
+        // KiwiSDR slots the bot always leaves free for people using the receiver's own website.
+        // The user counts come from the receiver list (up to kiwiRefreshMinutes old), so this is a best effort
+        "keepFreeKiwiSlots": 1,
+        // Receiver sessions longer than this (minutes) get checked: FM switches to the station's internet stream when
+        // one is known for sure, other frequencies ask "Still listening?" and stop if nobody answers. 0 = no limit
+        "receiverSessionLimitMinutes": 120,
+        // Time to press "Still listening" before the receiver is freed (minutes)
+        "stillListeningTimeoutMinutes": 5,
+        // /fm plays the station's internet stream first when it's sure which stream it is (better sound, and no
+        // volunteer's receiver slot used). Listeners can still switch to the over the air signal with a button
+        "fmPreferStream": true,
+        // Let /stream play URLs on private networks (localhost, 192.168.x.x...). Keep false on a public instance:
+        // anyone could point the bot at your machine or network
+        "allowPrivateStreamUrls": false,
         // Internet stream reconnect attempts in a row before giving up
         "maxStreamRetries": 5,
 
@@ -115,6 +139,8 @@
         // Favorites per user, history entries kept per server
         "maxFavorites": 50,
         "historySize": 50,
+        // History entries older than this are deleted (days). 0 = keep them
+        "historyRetentionDays": 90,
 
         // Shortwave broadcast schedules (/whatson), from EiBi. {season} = a26, b26...
         "schedule": {

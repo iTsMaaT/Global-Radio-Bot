@@ -171,9 +171,10 @@ function pseudoStation(name: string, url: string, homepage: string | null): Stat
  * - Radio Browser stations are matched by website, call sign, or the frequency in their name + location/region
  * @param hz
  * @param place
- * @returns Best matches first
+ * @returns Best matches first. confident: matched through the official station's website or call sign, so it's
+ * almost surely the station on that frequency (other matches may be another station mentioning the same number)
  */
-async function findByFrequency(hz: number, place: import("./geo").Place): Promise<(Station & { distance: number | null, match: string })[]> {
+async function findByFrequency(hz: number, place: import("./geo").Place): Promise<(Station & { distance: number | null, match: string, confident: boolean })[]> {
     const pattern = frequencyPattern(hz);
     const mentionsFrequency = (station: Station) => pattern.test(` ${station.name} `) || station.tags.split(",").some((tag) => pattern.test(` ${tag} `));
     const radius = Math.max(config.get("radio")?.maxLocalDistanceKm?.fm ?? 120, 60);
@@ -202,21 +203,21 @@ async function findByFrequency(hz: number, place: import("./geo").Place): Promis
 
     const officialDomains = new Map(onAir.filter((station) => station.website).map((station) => [domain(station.website), station]));
     
-    const found: Map<string, Station & { distance: number | null, match: string, score: number }> = new Map();
-    const add = (station: Station, score: number, match: string) => {
+    const found: Map<string, Station & { distance: number | null, match: string, confident: boolean, score: number }> = new Map();
+    const add = (station: Station, score: number, match: string, confident = false) => {
         const key = station.stationuuid || station.url;
         const existing = found.get(key);
-        if (!existing || existing.score > score) found.set(key, { ...station, distance: stationDistance(station), match, score });
+        if (!existing || existing.score > score) found.set(key, { ...station, distance: stationDistance(station), match, confident, score });
     };
 
     for (const station of [...local, ...byName, ...byCallSign]) {
         const official = officialDomains.get(domain(station.homepage));
         if (official) {
-            add(station, official.distance / 10, `${official.name}'s website`);
+            add(station, official.distance / 10, `${official.name}'s website`, true);
             continue;
         }
         if (callSigns.some((sign) => fold(station.name).includes(fold(sign)))) {
-            add(station, 5, "call sign");
+            add(station, 5, "call sign", true);
             continue;
         }
         if (!mentionsFrequency(station)) continue;

@@ -18,7 +18,7 @@ function parseFmFrequency(input: string): number | null {
     return Math.round(mhz * 1000) * 1000;
 }
 
-$: SlashCommand("Listen to an FM station near you, over the air (or its internet stream)", { contexts: [InteractionContextType.Guild] });
+$: SlashCommand("Listen to an FM station near you: its internet stream, or over the air through a receiver", { contexts: [InteractionContextType.Guild] });
 export default async function fm({ interaction }: ChatInputCommandContext) {
     const frequency = $param(ApplicationCommandOptionType.String, { description: "FM frequency, like 101.1", required: true, max_length: 20 });
     const location = $param(ApplicationCommandOptionType.String, { description: "Where you are (city, \"lat, lon\" or grid). Defaults to your /location", max_length: 200 });
@@ -28,6 +28,7 @@ export default async function fm({ interaction }: ChatInputCommandContext) {
         if (!hz || bandFor(hz).kind !== "fm")
             throw new UserError(`**${frequency}** isn't an FM broadcast frequency (65.8-108 MHz). Use \`/tune\` for other frequencies.`);
         const place = await listenerPlace(interaction, location);
-        return tune(interaction, { frequency: hz, mode: "wfm", place });
+        // The station's internet stream when it's known for sure (better sound, no receiver slot), else a receiver
+        return tune(interaction, { frequency: hz, mode: "wfm", place, stream: "prefer" });
     });
 }
