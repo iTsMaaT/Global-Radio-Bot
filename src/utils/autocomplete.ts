@@ -5,20 +5,17 @@ import logger from "./log";
 type Choice = ApplicationCommandOptionChoiceData<string>;
 
 /**
- * Wraps an autocomplete handler that returns its choices, and sends them to Discord.
- * YangonKit 2.0.0 documents that returning the choices is enough, but its generated dispatcher drops the
- * returned value (and CommandKit ignores it), so nothing would ever answer Discord ("Loading options failed").
+ * Wraps an autocomplete handler: keeps Discord's 25 choice limit, and answers with no choices (instead of
+ * "Loading options failed") when the handler throws. YangonKit sends the returned choices to Discord.
  * Use it as `autocomplete: someChoices` with `const someChoices = choices((ctx) => [...])` at module level.
  */
 export function choices(handler: (ctx: AutocompleteCommandContext) => Choice[] | Promise<Choice[]>) {
-    return async (ctx: AutocompleteCommandContext): Promise<void> => {
-        const { interaction } = ctx;
+    return async (ctx: AutocompleteCommandContext): Promise<Choice[]> => {
         try {
-            const list = await handler(ctx);
-            if (!interaction.responded) await interaction.respond(list.slice(0, 25));
+            return (await handler(ctx)).slice(0, 25);
         } catch (error) {
-            logger.warning(`Autocomplete for /${interaction.commandName} failed: ${error.message}`);
-            if (!interaction.responded) await interaction.respond([]).catch(() => null);
+            logger.warning(`Autocomplete for /${ctx.interaction.commandName} failed: ${error.message}`);
+            return [];
         }
     };
 }

@@ -24,7 +24,7 @@
     "discord.js": "^14.27.0",
     "node-av": "^7.1.0",
     "opusscript": "^0.0.8",
-    "yangonkit": "^2.0.0"
+    "yangonkit": "^2.0.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
