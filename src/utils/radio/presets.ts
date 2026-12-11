@@ -18,15 +18,15 @@ export type Preset = {
 
 
 /** "tag" is the short prefix shown in /preset's autocomplete: typing the start of it lists that category */
-const CATEGORIES: Record<Category, { name: string, tag: string, emoji: string }> = {
-    mystery: { name: "Mystery & military", tag: "Mystery", emoji: "🕵️" },
-    time: { name: "Time signals", tag: "Time", emoji: "⏱️" },
-    aviation: { name: "Aviation", tag: "Aviation", emoji: "✈️" },
-    maritime: { name: "Maritime", tag: "Maritime", emoji: "⚓" },
-    broadcast: { name: "Broadcast", tag: "Broadcast", emoji: "📻" },
-    amateur: { name: "Ham radio", tag: "Ham", emoji: "🎙️" },
-    cb: { name: "CB radio", tag: "CB", emoji: "🚚" },
-    local: { name: "Local VHF/UHF", tag: "Local", emoji: "📡" },
+const CATEGORIES: Record<Category, { name: string, tag: string }> = {
+    mystery: { name: "Mystery & military", tag: "Mystery" },
+    time: { name: "Time signals", tag: "Time" },
+    aviation: { name: "Aviation", tag: "Aviation" },
+    maritime: { name: "Maritime", tag: "Maritime" },
+    broadcast: { name: "Broadcast", tag: "Broadcast" },
+    amateur: { name: "Ham radio", tag: "Ham" },
+    cb: { name: "CB radio", tag: "CB" },
+    local: { name: "Local VHF/UHF", tag: "Local" },
 };
 
 const MOSCOW = { lat: 55.8, lon: 37.6 };
@@ -175,12 +175,11 @@ function searchPresets(query: string): Preset[] {
 }
 
 /**
- * "⏱️ Time · WWV time signal (10 MHz)"
+ * "Time · WWV time signal (10 MHz)"
  * @param preset
  */
 function presetLabel(preset: Preset): string {
-    const { emoji, tag } = CATEGORIES[preset.category];
-    return `${emoji} ${tag} · ${preset.name}`;
+    return `${CATEGORIES[preset.category].tag} · ${preset.name}`;
 }
 
 export { PRESETS, CATEGORIES, getPreset, searchPresets, presetLabel };
