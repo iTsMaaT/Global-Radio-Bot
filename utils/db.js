@@ -1,7 +1,7 @@
-const fs = require("node:fs");
-const path = require("node:path");
-const { DatabaseSync } = require("node:sqlite");
-const logger = require("@utils/log");
+import fs from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import logger from "#utils/log.js";
 
 /**
  * The bot's persistent storage: data/bot.db (SQLite, through Node's built-in node:sqlite).
@@ -16,7 +16,7 @@ const logger = require("@utils/log");
  * - broadcast_schedule: EiBi shortwave schedule of the current season
  */
 
-const DATA_DIR = path.resolve(__dirname, "../data");
+const DATA_DIR = path.resolve(import.meta.dirname, "../data");
 const FILE = process.env.DB_FILEPATH || path.join(DATA_DIR, "bot.db");
 
 /** @type {DatabaseSync | null} */
@@ -202,4 +202,4 @@ function close() {
     db = null;
 }
 
-module.exports = { getDb, transaction, getMeta, setMeta, close, FILE };
+export { getDb, transaction, getMeta, setMeta, close, FILE };

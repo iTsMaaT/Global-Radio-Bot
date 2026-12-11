@@ -77,4 +77,4 @@ function broadcastInfo(meta, serviceId) {
     return lines.length ? lines.join("\n") : null;
 }
 
-module.exports = { talker, programmes, broadcastInfo };
+export { talker, programmes, broadcastInfo };

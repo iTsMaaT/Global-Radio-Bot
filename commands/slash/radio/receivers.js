@@ -1,12 +1,12 @@
-const { SlashCommandBuilder, InteractionContextType } = require("discord.js");
-const embedGenerator = require("@utils/helpers/embedGenerator");
-const directory = require("@radio/directory");
-const receiverStats = require("@radio/receiverStats");
-const { parseFrequency, resolveMode, formatFrequency, bandFor, MODES } = require("@radio/bands");
-const { shortLabel } = require("@radio/geo");
-const { listenerPlace, runPlayCommand, UserError, clip } = require("@radio/play");
+import { SlashCommandBuilder, InteractionContextType } from "discord.js";
+import embedGenerator from "#utils/helpers/embedGenerator.js";
+import * as directory from "#radio/directory.js";
+import * as receiverStats from "#radio/receiverStats.js";
+import { parseFrequency, resolveMode, formatFrequency, bandFor, MODES } from "#radio/bands.js";
+import { shortLabel } from "#radio/geo.js";
+import { listenerPlace, runPlayCommand, UserError, clip } from "#radio/play.js";
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder()
         .setName("receivers")
         .setDescription("Which public receivers can play a frequency (closest to you first)")

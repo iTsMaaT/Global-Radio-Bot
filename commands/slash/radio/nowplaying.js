@@ -1,9 +1,9 @@
-const { SlashCommandBuilder, InteractionContextType, MessageFlags } = require("discord.js");
-const embedGenerator = require("@utils/helpers/embedGenerator");
-const { RadioSession } = require("@radio/session");
-const { nowPlayingMessage } = require("@radio/play");
+import { SlashCommandBuilder, InteractionContextType, MessageFlags } from "discord.js";
+import embedGenerator from "#utils/helpers/embedGenerator.js";
+import { RadioSession } from "#radio/session.js";
+import { nowPlayingMessage } from "#radio/play.js";
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder()
         .setName("nowplaying")
         .setDescription("What's playing: frequency, receiver, signal strength, song title...")

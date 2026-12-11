@@ -1,9 +1,9 @@
-const { SlashCommandBuilder, InteractionContextType, ActionRowBuilder, StringSelectMenuBuilder } = require("discord.js");
-const embedGenerator = require("@utils/helpers/embedGenerator");
-const schedule = require("@radio/schedule");
-const { RadioSession } = require("@radio/session");
-const { parseFrequency, formatFrequency, MHz } = require("@radio/bands");
-const { runPlayCommand, UserError, clip } = require("@radio/play");
+import { SlashCommandBuilder, InteractionContextType, ActionRowBuilder, StringSelectMenuBuilder } from "discord.js";
+import embedGenerator from "#utils/helpers/embedGenerator.js";
+import * as schedule from "#radio/schedule.js";
+import { RadioSession } from "#radio/session.js";
+import { parseFrequency, formatFrequency, MHz } from "#radio/bands.js";
+import { runPlayCommand, UserError, clip } from "#radio/play.js";
 
 /** Broadcast bands, in kHz */
 const BANDS = {
@@ -41,7 +41,7 @@ function tuneMenu(entries) {
     return new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("radio:whatson").setPlaceholder("Tune one in...").addOptions(options));
 }
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder()
         .setName("whatson")
         .setDescription("Shortwave and AM broadcast schedules (EiBi): what's on the air")

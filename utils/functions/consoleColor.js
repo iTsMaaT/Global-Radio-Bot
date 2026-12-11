@@ -85,7 +85,7 @@ function colorText(text, fgColor, bgColor, ...styles) {
     return `${colorCodes}${text}${allStyles.Reset}`;
 }
 
-module.exports = { 
+export { 
     colorText, 
     foregroundColor, 
     backgroundColor,

@@ -1,11 +1,11 @@
-const { SlashCommandBuilder, InteractionContextType, MessageFlags } = require("discord.js");
-const embedGenerator = require("@utils/helpers/embedGenerator");
-const config = require("@utils/config/configUtils");
-const { RadioSession } = require("@radio/session");
-const { startScan } = require("@radio/components");
-const { nowPlayingMessage } = require("@radio/play");
+import { SlashCommandBuilder, InteractionContextType, MessageFlags } from "discord.js";
+import embedGenerator from "#utils/helpers/embedGenerator.js";
+import config from "#utils/config/configUtils.js";
+import { RadioSession } from "#radio/session.js";
+import { startScan } from "#radio/components.js";
+import { nowPlayingMessage } from "#radio/play.js";
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder()
         .setName("scan")
         .setDescription("Scan the band: stop on each signal for a while, then move on")

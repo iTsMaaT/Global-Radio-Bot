@@ -1,6 +1,6 @@
-const { SlashCommandBuilder, InteractionContextType } = require("discord.js");
-const { parseFrequency, bandFor } = require("@radio/bands");
-const { listenerPlace, tune, runPlayCommand, UserError } = require("@radio/play");
+import { SlashCommandBuilder, InteractionContextType } from "discord.js";
+import { parseFrequency, bandFor } from "#radio/bands.js";
+import { listenerPlace, tune, runPlayCommand, UserError } from "#radio/play.js";
 
 /**
  * A bare number is MHz here: "101.1", "101,1", "98", and "1011" / "885" typed without the dot.
@@ -15,7 +15,7 @@ function parseFmFrequency(input) {
     return Math.round(mhz * 1000) * 1000;
 }
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder()
         .setName("fm")
         .setDescription("Listen to an FM station near you, over the air (or its internet stream)")

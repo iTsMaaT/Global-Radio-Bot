@@ -1,4 +1,4 @@
-const { PermissionsBitField } = require("discord.js");
+import { PermissionsBitField } from "discord.js";
 
 /**
  * @param {bigint[] | bigint} flags
@@ -8,4 +8,4 @@ function getPermissionArrayNames(flags) {
     return new PermissionsBitField(flags).toArray();
 }
 
-module.exports = { getPermissionArrayNames };
+export { getPermissionArrayNames };

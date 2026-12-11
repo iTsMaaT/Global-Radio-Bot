@@ -1,9 +1,9 @@
-const { SlashCommandBuilder, InteractionContextType } = require("discord.js");
-const embedGenerator = require("@utils/helpers/embedGenerator");
-const conditions = require("@radio/conditions");
-const { RadioSession } = require("@radio/session");
-const { shortLabel } = require("@radio/geo");
-const { listenerPlace, runPlayCommand, UserError, clip } = require("@radio/play");
+import { SlashCommandBuilder, InteractionContextType } from "discord.js";
+import embedGenerator from "#utils/helpers/embedGenerator.js";
+import * as conditions from "#radio/conditions.js";
+import { RadioSession } from "#radio/session.js";
+import { shortLabel } from "#radio/geo.js";
+import { listenerPlace, runPlayCommand, UserError, clip } from "#radio/play.js";
 
 const STATUS = {
     good: "🟢 open",
@@ -12,7 +12,7 @@ const STATUS = {
     local: "📍 local stations only (daytime)",
 };
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder()
         .setName("conditions")
         .setDescription("Shortwave propagation now: day/night, space weather, and which bands are likely open")

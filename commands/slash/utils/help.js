@@ -1,8 +1,8 @@
-const { SlashCommandBuilder, MessageFlags } = require("discord.js");
-const embedGenerator = require("@utils/helpers/embedGenerator");
-const directory = require("@radio/directory");
+import { SlashCommandBuilder, MessageFlags } from "discord.js";
+import embedGenerator from "#utils/helpers/embedGenerator.js";
+import * as directory from "#radio/directory.js";
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder().setName("help").setDescription("How to use the radio"),
     category: "utils",
     guildOnly: false,

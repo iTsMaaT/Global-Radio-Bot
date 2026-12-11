@@ -1,7 +1,7 @@
-const logger = require("@utils/log");
-const { ffmpegPath, checkFfmpeg } = require("@radio/ffmpeg");
+import logger from "#utils/log.js";
+import { ffmpegPath, checkFfmpeg } from "#radio/ffmpeg.js";
 
-module.exports = {
+export default {
     /** Exits when no usable FFmpeg binary is found (every radio source goes through it). */
     async execute() {
         const version = await checkFfmpeg();

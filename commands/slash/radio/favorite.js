@@ -1,12 +1,12 @@
-const { SlashCommandBuilder, InteractionContextType, MessageFlags, ActionRowBuilder, StringSelectMenuBuilder } = require("discord.js");
-const embedGenerator = require("@utils/helpers/embedGenerator");
-const favorites = require("@radio/favorites");
-const saved = require("@radio/saved");
-const { RadioSession } = require("@radio/session");
-const { saveFavorite } = require("@radio/components");
-const { playSaved, runPlayCommand, UserError, clip } = require("@radio/play");
+import { SlashCommandBuilder, InteractionContextType, MessageFlags, ActionRowBuilder, StringSelectMenuBuilder } from "discord.js";
+import embedGenerator from "#utils/helpers/embedGenerator.js";
+import * as favorites from "#radio/favorites.js";
+import * as saved from "#radio/saved.js";
+import { RadioSession } from "#radio/session.js";
+import { saveFavorite } from "#radio/components.js";
+import { playSaved, runPlayCommand, UserError, clip } from "#radio/play.js";
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder()
         .setName("favorite")
         .setDescription("Your favorite stations and frequencies")

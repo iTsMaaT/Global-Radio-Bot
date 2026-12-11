@@ -1,17 +1,17 @@
-const { ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, MessageFlags, StringSelectMenuBuilder } = require("discord.js");
-const embedGenerator = require("@utils/helpers/embedGenerator");
-const logger = require("@utils/log");
-const directory = require("./directory");
-const radioBrowser = require("./radioBrowser");
-const userStore = require("./userStore");
-const history = require("./history");
-const saved = require("./saved");
-const schedule = require("./schedule");
-const receiverStats = require("./receiverStats");
-const digital = require("./digital");
-const { RadioSession } = require("./session");
-const { resolvePlace, reverse, shortLabel } = require("./geo");
-const { bandFor, formatFrequency, nextChannel, MODES, MHz, PUSH_TO_TALK, isDigital } = require("./bands");
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, MessageFlags, StringSelectMenuBuilder } from "discord.js";
+import embedGenerator from "#utils/helpers/embedGenerator.js";
+import logger from "#utils/log.js";
+import * as directory from "./directory.js";
+import * as radioBrowser from "./radioBrowser.js";
+import * as userStore from "./userStore.js";
+import * as history from "./history.js";
+import * as saved from "./saved.js";
+import * as schedule from "./schedule.js";
+import * as receiverStats from "./receiverStats.js";
+import * as digital from "./digital.js";
+import { RadioSession } from "./session.js";
+import { resolvePlace, reverse, shortLabel } from "./geo.js";
+import { bandFor, formatFrequency, nextChannel, MODES, MHz, PUSH_TO_TALK, isDigital } from "./bands.js";
 
 /**
  * Shared logic of the play commands: where the listener is, joining their voice channel, tuning, and the
@@ -437,7 +437,7 @@ function replyEphemeral(interaction, text) {
     return interaction.reply({ embeds: [embedGenerator.warning({ description: text })], flags: MessageFlags.Ephemeral });
 }
 
-module.exports = {
+export {
     UserError, listenerPlace, withRegion, memberVoiceChannel, joinSession, tune, pickReceivers, playStation, streamFallback, playSaved,
     stepSession, recordHistory, nowPlayingEmbed, nowPlayingMessage, controls, formatSignal, runPlayCommand, replyEphemeral, clip,
 };

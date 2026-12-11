@@ -171,4 +171,4 @@ function presetLabel(preset) {
     return `${CATEGORIES[preset.category].emoji} ${preset.name}`;
 }
 
-module.exports = { PRESETS, CATEGORIES, getPreset, searchPresets, presetLabel };
+export { PRESETS, CATEGORIES, getPreset, searchPresets, presetLabel };

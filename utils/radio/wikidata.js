@@ -1,4 +1,4 @@
-const { getJson } = require("./http");
+import { getJson } from "./http.js";
 
 /**
  * Wikidata knows the frequency, location, website and sometimes the stream of many broadcast stations.
@@ -62,4 +62,4 @@ async function stationsOnFrequency(hz, { lat, lon }, radiusKm) {
     return [...stations.values()].sort((a, b) => a.distance - b.distance);
 }
 
-module.exports = { stationsOnFrequency };
+export { stationsOnFrequency };

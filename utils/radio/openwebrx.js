@@ -1,7 +1,7 @@
-const { EventEmitter } = require("node:events");
-const config = require("@utils/config/configUtils");
-const { MODES, isDigital } = require("./bands");
-const { ImaAdpcmDecoder } = require("./adpcm");
+import { EventEmitter } from "node:events";
+import config from "#utils/config/configUtils.js";
+import { MODES, isDigital } from "./bands.js";
+import { ImaAdpcmDecoder } from "./adpcm.js";
 
 const OUTPUT_RATE = 12000;
 const HD_OUTPUT_RATE = 48000;
@@ -428,4 +428,4 @@ class OpenWebRxClient extends EventEmitter {
     }
 }
 
-module.exports = { OpenWebRxClient, profileCovers, websocketUrl };
+export { OpenWebRxClient, profileCovers, websocketUrl };

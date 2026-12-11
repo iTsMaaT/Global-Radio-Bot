@@ -1,8 +1,8 @@
-const { Events, ActivityType } = require("discord.js");
-const config = require("@utils/config/configUtils");
-const directory = require("@radio/directory");
-const schedule = require("@radio/schedule");
-const { RadioSession } = require("@radio/session");
+import { Events, ActivityType, version } from "discord.js";
+import config from "#utils/config/configUtils.js";
+import * as directory from "#radio/directory.js";
+import * as schedule from "#radio/schedule.js";
+import { RadioSession } from "#radio/session.js";
 
 /**
  * Fills {guildCount}, {sessionCount} and {receiverCount} in an activity name.
@@ -18,7 +18,7 @@ function fillActivity(client, name) {
         .replace("{receiverCount}", String(stats.kiwisdr + stats.openwebrx));
 }
 
-module.exports = {
+export default {
     name: Events.ClientReady,
     once: true,
     log: true,
@@ -43,7 +43,7 @@ module.exports = {
         } catch (error) {
             logger.error("Failed to register slash commands:", error);
         }
-        console.log("Discord.js version: " + require("discord.js").version);
+        console.log("Discord.js version: " + version);
         config.set("SUPERUSER_WHITELIST", [...config.get("SUPERUSER_WHITELIST"), process.env.OWNER_ID].filter(Boolean));
         if (process.env.SERVER == "dev") config.set("defaultSuperuserState", true);
         console.log(`Superuser is ${config.get("defaultSuperuserState") ? "en" : "dis"}abled`);

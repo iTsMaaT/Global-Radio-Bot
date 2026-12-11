@@ -1,15 +1,15 @@
-const { EventEmitter } = require("node:events");
-const { ChannelType } = require("discord.js");
-const {
+import { EventEmitter } from "node:events";
+import { ChannelType } from "discord.js";
+import {
     joinVoiceChannel, createAudioPlayer, createAudioResource, entersState,
     AudioPlayerStatus, NoSubscriberBehavior, StreamType, VoiceConnectionStatus,
-} = require("@discordjs/voice");
-const config = require("@utils/config/configUtils");
-const logger = require("@utils/log");
-const { spawnPcmTranscoder, spawnStream } = require("./ffmpeg");
-const { Tuner } = require("./tuner");
-const digital = require("./digital");
-const { formatFrequency, bandFor, channelGrid, nextChannel } = require("./bands");
+} from "@discordjs/voice";
+import config from "#utils/config/configUtils.js";
+import logger from "#utils/log.js";
+import { spawnPcmTranscoder, spawnStream } from "./ffmpeg.js";
+import { Tuner } from "./tuner.js";
+import * as digital from "./digital.js";
+import { formatFrequency, bandFor, channelGrid, nextChannel } from "./bands.js";
 
 // Input buffered for FFmpeg before receiver audio starts being dropped (the player is paused or stuck)
 const MAX_PENDING_INPUT = 1024 * 1024;
@@ -550,4 +550,4 @@ class RadioSession extends EventEmitter {
     }
 }
 
-module.exports = { RadioSession };
+export { RadioSession };

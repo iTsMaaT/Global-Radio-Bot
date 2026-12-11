@@ -1,4 +1,4 @@
-const zlib = require("node:zlib");
+import zlib from "node:zlib";
 
 /**
  * Minimal PNG encoder (8-bit RGB, no interlacing): enough for waterfall pictures without an image library.
@@ -131,4 +131,4 @@ const FONT = {
     "k": [4, 5, 6, 5, 5], "M": [5, 7, 7, 5, 5], "H": [5, 5, 7, 5, 5], "z": [0, 7, 1, 2, 7],
 };
 
-module.exports = { encodePng, Canvas };
+export { encodePng, Canvas };

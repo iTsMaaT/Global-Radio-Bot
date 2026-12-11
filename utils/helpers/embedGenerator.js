@@ -1,6 +1,6 @@
-const { EmbedBuilder } = require("discord.js");
-// Required lazily: requiring index.js from here would start the bot in scripts that only need embeds
-const config = require("@utils/config/configUtils");
+import { EmbedBuilder } from "discord.js";
+import { client } from "#utils/client.js";
+import config from "#utils/config/configUtils.js";
 const colors = config.get("defaultEmbedColors");
 const TITLE_LIMIT = 256;
 const DESCRIPTION_LIMIT = 4096;
@@ -81,7 +81,6 @@ class EmbedGenerator extends EmbedBuilder {
      */
     withAuthor(user) {
         let author;
-        const { client } = require("@root/index");
         if (!client) return this;
 
         if (user) 
@@ -108,4 +107,4 @@ class EmbedGenerator extends EmbedBuilder {
  */
 const embedGenerator = new EmbedGenerator();
 Object.freeze(embedGenerator);
-module.exports = embedGenerator;
+export default embedGenerator;

@@ -1,5 +1,5 @@
-const logger = require("@utils/log");
-const { getDb } = require("@utils/db");
+import logger from "#utils/log.js";
+import { getDb } from "#utils/db.js";
 
 /**
  * How each public receiver behaved for the bot (receiver_stats table of data/bot.db), used to rank receivers.
@@ -193,4 +193,4 @@ function summary(url) {
     return `${percent >= 80 ? "✅" : percent >= 50 ? "🟡" : "❌"} ${percent}% of ${attempts}${time}`;
 }
 
-module.exports = { recordSuccess, recordFailure, recordSession, reliability, get, lastFailure, summary, NEUTRAL_RELIABILITY };
+export { recordSuccess, recordFailure, recordSession, reliability, get, lastFailure, summary, NEUTRAL_RELIABILITY };

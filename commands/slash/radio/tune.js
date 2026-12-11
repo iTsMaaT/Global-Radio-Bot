@@ -1,9 +1,9 @@
-const { SlashCommandBuilder, InteractionContextType } = require("discord.js");
-const { parseFrequency, resolveMode, MODES } = require("@radio/bands");
-const directory = require("@radio/directory");
-const { listenerPlace, tune, runPlayCommand, UserError, clip } = require("@radio/play");
+import { SlashCommandBuilder, InteractionContextType } from "discord.js";
+import { parseFrequency, resolveMode, MODES } from "#radio/bands.js";
+import * as directory from "#radio/directory.js";
+import { listenerPlace, tune, runPlayCommand, UserError, clip } from "#radio/play.js";
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder()
         .setName("tune")
         .setDescription("Tune any frequency: longwave, AM, shortwave, CB, ham, airband, marine, FM...")

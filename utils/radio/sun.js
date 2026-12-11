@@ -81,4 +81,4 @@ function nextSunEvents(date, lat, lon) {
     return events;
 }
 
-module.exports = { solarElevation, nextSunEvents };
+export { solarElevation, nextSunEvents };

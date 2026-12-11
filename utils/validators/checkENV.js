@@ -1,6 +1,6 @@
-const logger = require("@utils/log");
+import logger from "#utils/log.js";
 
-module.exports = {
+export default {
     /** Exits when the token or SERVER is missing. */
     execute() {
         const missing = ["TOKEN", "SERVER"].filter((name) => !process.env[name]?.length);

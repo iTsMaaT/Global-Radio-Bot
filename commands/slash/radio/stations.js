@@ -1,8 +1,8 @@
-const { SlashCommandBuilder, InteractionContextType, ActionRowBuilder, StringSelectMenuBuilder } = require("discord.js");
-const embedGenerator = require("@utils/helpers/embedGenerator");
-const radioBrowser = require("@radio/radioBrowser");
-const { shortLabel } = require("@radio/geo");
-const { listenerPlace, runPlayCommand, UserError, clip } = require("@radio/play");
+import { SlashCommandBuilder, InteractionContextType, ActionRowBuilder, StringSelectMenuBuilder } from "discord.js";
+import embedGenerator from "#utils/helpers/embedGenerator.js";
+import * as radioBrowser from "#radio/radioBrowser.js";
+import { shortLabel } from "#radio/geo.js";
+import { listenerPlace, runPlayCommand, UserError, clip } from "#radio/play.js";
 
 /**
  * Embed + select menu listing stations; picking one plays it (see utils/radio/components.js).
@@ -30,7 +30,7 @@ function stationList(title, stations) {
     };
 }
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder()
         .setName("stations")
         .setDescription("Find internet radio stations")

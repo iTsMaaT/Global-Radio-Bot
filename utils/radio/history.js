@@ -1,7 +1,7 @@
-const config = require("@utils/config/configUtils");
-const logger = require("@utils/log");
-const { getDb } = require("@utils/db");
-const saved = require("./saved");
+import config from "#utils/config/configUtils.js";
+import logger from "#utils/log.js";
+import { getDb } from "#utils/db.js";
+import * as saved from "./saved.js";
 
 /**
  * What each server played recently (history table of data/bot.db).
@@ -65,4 +65,4 @@ function get(guildId, id) {
     return source ? { id: Number(row.id), userId: row.user_id, title: row.title, source, playedAt: Number(row.played_at) } : null;
 }
 
-module.exports = { record, recent, get };
+export { record, recent, get };

@@ -1,11 +1,11 @@
-const { EventEmitter } = require("node:events");
-const config = require("@utils/config/configUtils");
-const logger = require("@utils/log");
-const directory = require("./directory");
-const receiverStats = require("./receiverStats");
-const capabilities = require("./capabilities");
-const { PUSH_TO_TALK } = require("./bands");
-const pool = require("./pool");
+import { EventEmitter } from "node:events";
+import config from "#utils/config/configUtils.js";
+import logger from "#utils/log.js";
+import * as directory from "./directory.js";
+import * as receiverStats from "./receiverStats.js";
+import * as capabilities from "./capabilities.js";
+import { PUSH_TO_TALK } from "./bands.js";
+import * as pool from "./pool.js";
 
 // Time a receiver gets to send its first audio
 const FIRST_AUDIO_TIMEOUT_MS = 20000;
@@ -269,4 +269,4 @@ class Tuner extends EventEmitter {
     }
 }
 
-module.exports = { Tuner };
+export { Tuner };

@@ -1,7 +1,7 @@
-const { SlashCommandBuilder, InteractionContextType } = require("discord.js");
-const radioBrowser = require("@radio/radioBrowser");
-const favorites = require("@radio/favorites");
-const { playStation, playSaved, runPlayCommand, UserError, clip } = require("@radio/play");
+import { SlashCommandBuilder, InteractionContextType } from "discord.js";
+import * as radioBrowser from "#radio/radioBrowser.js";
+import * as favorites from "#radio/favorites.js";
+import { playStation, playSaved, runPlayCommand, UserError, clip } from "#radio/play.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -14,7 +14,7 @@ function choiceName(station) {
     return clip(`${station.name.trim()}${details ? ` (${details})` : ""}`, 100);
 }
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder()
         .setName("stream")
         .setDescription("Play one of ~50 000 internet radio stations, or any stream URL")

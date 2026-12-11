@@ -1,9 +1,9 @@
-const { SlashCommandBuilder, MessageFlags } = require("discord.js");
-const embedGenerator = require("@utils/helpers/embedGenerator");
-const userStore = require("@radio/userStore");
-const { resolvePlace, shortLabel } = require("@radio/geo");
+import { SlashCommandBuilder, MessageFlags } from "discord.js";
+import embedGenerator from "#utils/helpers/embedGenerator.js";
+import * as userStore from "#radio/userStore.js";
+import { resolvePlace, shortLabel } from "#radio/geo.js";
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder()
         .setName("location")
         .setDescription("Your location, used to pick receivers and stations near you (only you can see it)")

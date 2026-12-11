@@ -1,12 +1,12 @@
-const { SlashCommandBuilder, InteractionContextType, MessageFlags, PermissionFlagsBits } = require("discord.js");
-const embedGenerator = require("@utils/helpers/embedGenerator");
-const config = require("@utils/config/configUtils");
-const { parseFrequency, formatFrequency } = require("@radio/bands");
-const { DECODERS, tuning } = require("@radio/decoders");
-const { DecodeSession } = require("@radio/decodeSession");
-const { solarElevation } = require("@radio/sun");
-const capabilities = require("@radio/capabilities");
-const { listenerPlace, pickReceivers, runPlayCommand, UserError } = require("@radio/play");
+import { SlashCommandBuilder, InteractionContextType, MessageFlags, PermissionFlagsBits } from "discord.js";
+import embedGenerator from "#utils/helpers/embedGenerator.js";
+import config from "#utils/config/configUtils.js";
+import { parseFrequency, formatFrequency } from "#radio/bands.js";
+import { DECODERS, tuning } from "#radio/decoders.js";
+import { DecodeSession } from "#radio/decodeSession.js";
+import { solarElevation } from "#radio/sun.js";
+import * as capabilities from "#radio/capabilities.js";
+import { listenerPlace, pickReceivers, runPlayCommand, UserError } from "#radio/play.js";
 
 /** @returns {{ disabled: string[], defaultMinutes: number, maxMinutes: number, maxSessions: number }} */
 function settings() {
@@ -19,7 +19,7 @@ function settings() {
     };
 }
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder()
         .setName("decode")
         .setDescription("Show what digital signals say: FT8, APRS, ships (AIS), NAVTEX, Morse, SSTV pictures, weather fax...")

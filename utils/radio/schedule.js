@@ -1,7 +1,7 @@
-const config = require("@utils/config/configUtils");
-const logger = require("@utils/log");
-const db = require("@utils/db");
-const { request } = require("./http");
+import config from "#utils/config/configUtils.js";
+import logger from "#utils/log.js";
+import * as db from "#utils/db.js";
+import { request } from "./http.js";
 
 /**
  * Shortwave/mediumwave broadcast schedules from EiBi (http://www.eibispace.de), stored in data/bot.db.
@@ -343,4 +343,4 @@ function describe(entry, { time = true } = {}) {
     return `${parts.join(" ")}${when}`;
 }
 
-module.exports = { refresh, startAutoRefresh, all, info, onAir, onAirNow, onFrequency, describe, languageName, seasonFor, parseCsv, dayRule, hhmm };
+export { refresh, startAutoRefresh, all, info, onAir, onAirNow, onFrequency, describe, languageName, seasonFor, parseCsv, dayRule, hhmm };

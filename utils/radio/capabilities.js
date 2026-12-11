@@ -1,5 +1,5 @@
-const logger = require("@utils/log");
-const { getDb } = require("@utils/db");
+import logger from "#utils/log.js";
+import { getDb } from "#utils/db.js";
 
 /**
  * Which modes each OpenWebRX receiver can decode (receiver_modes table of data/bot.db). A receiver only says so once
@@ -63,4 +63,4 @@ function count(mode) {
     return total;
 }
 
-module.exports = { remember, supports, count };
+export { remember, supports, count };

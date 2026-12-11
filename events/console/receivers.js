@@ -1,6 +1,6 @@
-const directory = require("@radio/directory");
+import * as directory from "#radio/directory.js";
 
-module.exports = {
+export default {
     name: "receivers",
     /**
      * Reloads the KiwiSDR and OpenWebRX lists now.

@@ -1,4 +1,4 @@
-const { formatFrequency, MODES } = require("./bands");
+import { formatFrequency, MODES } from "./bands.js";
 
 /**
  * What a session plays, in a form that can be stored and played again later (favorites, history).
@@ -82,4 +82,4 @@ function parse(json) {
     }
 }
 
-module.exports = { fromSession, title, same, parse };
+export { fromSession, title, same, parse };

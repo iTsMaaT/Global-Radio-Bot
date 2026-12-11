@@ -1,9 +1,9 @@
-const { SlashCommandBuilder, InteractionContextType } = require("discord.js");
-const { parseFrequency } = require("@radio/bands");
-const { getPreset, searchPresets, presetLabel } = require("@radio/presets");
-const { listenerPlace, tune, runPlayCommand, UserError, clip } = require("@radio/play");
+import { SlashCommandBuilder, InteractionContextType } from "discord.js";
+import { parseFrequency } from "#radio/bands.js";
+import { getPreset, searchPresets, presetLabel } from "#radio/presets.js";
+import { listenerPlace, tune, runPlayCommand, UserError, clip } from "#radio/play.js";
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder()
         .setName("preset")
         .setDescription("Famous signals: mystery stations, time signals, aviation, ham radio, clear-channel AM...")

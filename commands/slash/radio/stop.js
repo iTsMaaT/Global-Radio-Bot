@@ -1,8 +1,8 @@
-const { SlashCommandBuilder, InteractionContextType, MessageFlags } = require("discord.js");
-const embedGenerator = require("@utils/helpers/embedGenerator");
-const { RadioSession } = require("@radio/session");
+import { SlashCommandBuilder, InteractionContextType, MessageFlags } from "discord.js";
+import embedGenerator from "#utils/helpers/embedGenerator.js";
+import { RadioSession } from "#radio/session.js";
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder()
         .setName("stop")
         .setDescription("Stop the radio and leave the voice channel")

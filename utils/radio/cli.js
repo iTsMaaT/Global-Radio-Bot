@@ -6,13 +6,14 @@
 //   npm run record -- 101.1 20 --location "Toronto" --receiver http://99.237.71.151/
 //
 // Options: --mode am|sam|usb|lsb|cw|nfm|wfm|fm  --location "<place | lat,lon | grid>"  --receiver <url>  --out <file.wav>
-process.chdir(require("node:path").resolve(__dirname, "../.."));
-require("module-alias/register");
-const fs = require("node:fs");
-const { parseFrequency, resolveMode, formatFrequency, bandFor } = require("./bands");
-const directory = require("./directory");
-const { resolvePlace, shortLabel } = require("./geo");
-const { Tuner } = require("./tuner");
+import path from "node:path";
+import fs from "node:fs";
+import { parseFrequency, resolveMode, formatFrequency, bandFor } from "./bands.js";
+import * as directory from "./directory.js";
+import { resolvePlace, shortLabel } from "./geo.js";
+import { Tuner } from "./tuner.js";
+
+process.chdir(path.resolve(import.meta.dirname, "../.."));
 
 const argv = process.argv.slice(2);
 const options = {};

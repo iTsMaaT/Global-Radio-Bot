@@ -1,7 +1,7 @@
-const { EventEmitter } = require("node:events");
-const config = require("@utils/config/configUtils");
-const { KiwiSdrClient } = require("./kiwisdr");
-const { OpenWebRxClient } = require("./openwebrx");
+import { EventEmitter } from "node:events";
+import config from "#utils/config/configUtils.js";
+import { KiwiSdrClient } from "./kiwisdr.js";
+import { OpenWebRxClient } from "./openwebrx.js";
 
 /**
  * Receiver connections shared between servers, so the bot is gentle with volunteers' receivers:
@@ -250,4 +250,4 @@ class Lease extends EventEmitter {
     }
 }
 
-module.exports = { acquire, refusal, shareable, stats, Lease };
+export { acquire, refusal, shareable, stats, Lease };

@@ -1,6 +1,6 @@
-const { EventEmitter } = require("node:events");
-const config = require("@utils/config/configUtils");
-const { MODES } = require("./bands");
+import { EventEmitter } from "node:events";
+import config from "#utils/config/configUtils.js";
+import { MODES } from "./bands.js";
 
 const KEEPALIVE_MS = 5000;
 const WF_BINS = 1024;
@@ -287,4 +287,4 @@ class KiwiSdrClient extends EventEmitter {
     }
 }
 
-module.exports = { KiwiSdrClient, websocketUrl };
+export { KiwiSdrClient, websocketUrl };

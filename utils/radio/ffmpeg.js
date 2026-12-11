@@ -1,6 +1,7 @@
-const { spawn, spawnSync } = require("node:child_process");
-const config = require("@utils/config/configUtils");
-const { userAgent } = require("./http");
+import { spawn, spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
+import config from "#utils/config/configUtils.js";
+import { userAgent } from "./http.js";
 
 let resolvedPath = null;
 
@@ -15,7 +16,7 @@ function ffmpegPath() {
     const system = spawnSync("ffmpeg", ["-version"], { windowsHide: true });
     if (!system.error && system.status === 0) return resolvedPath = "ffmpeg";
     try {
-        return resolvedPath = require("ffmpeg-static");
+        return resolvedPath = createRequire(import.meta.url)("ffmpeg-static");
     } catch {
         return resolvedPath = "ffmpeg";
     }
@@ -70,4 +71,4 @@ function spawnStream(url) {
     return spawn(ffmpegPath(), args, { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
 }
 
-module.exports = { ffmpegPath, checkFfmpeg, spawnPcmTranscoder, spawnStream };
+export { ffmpegPath, checkFfmpeg, spawnPcmTranscoder, spawnStream };

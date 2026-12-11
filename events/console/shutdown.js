@@ -1,4 +1,7 @@
-module.exports = {
+import { RadioSession } from "#radio/session.js";
+import { close } from "#utils/db.js";
+
+export default {
     name: "shutdown",
     /**
      * Leaves every voice channel and exits.
@@ -7,8 +10,8 @@ module.exports = {
      */
     async execute(client, logger) {
         console.log("Shutting down");
-        require("@radio/session").RadioSession.destroyAll();
-        require("@utils/db").close();
+        RadioSession.destroyAll();
+        close();
         await client.destroy().catch(() => null);
         process.exit(0);
     },

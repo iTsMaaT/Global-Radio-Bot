@@ -1,4 +1,4 @@
-const config = require("@utils/config/configUtils");
+import config from "#utils/config/configUtils.js";
 
 /** @returns {string} */
 function userAgent() {
@@ -40,4 +40,4 @@ async function getText(url, options) {
     return (await request(url, options)).text();
 }
 
-module.exports = { request, getJson, getText, userAgent };
+export { request, getJson, getText, userAgent };

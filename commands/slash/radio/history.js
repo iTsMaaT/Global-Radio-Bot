@@ -1,9 +1,9 @@
-const { SlashCommandBuilder, InteractionContextType, MessageFlags, ActionRowBuilder, StringSelectMenuBuilder } = require("discord.js");
-const embedGenerator = require("@utils/helpers/embedGenerator");
-const history = require("@radio/history");
-const { clip } = require("@radio/play");
+import { SlashCommandBuilder, InteractionContextType, MessageFlags, ActionRowBuilder, StringSelectMenuBuilder } from "discord.js";
+import embedGenerator from "#utils/helpers/embedGenerator.js";
+import * as history from "#radio/history.js";
+import { clip } from "#radio/play.js";
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder()
         .setName("history")
         .setDescription("What this server listened to recently (pick one to play it again)")

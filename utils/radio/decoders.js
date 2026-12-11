@@ -1,5 +1,5 @@
-const { escapeMarkdown } = require("discord.js");
-const { parseLocator, distanceKm } = require("./geo");
+import { escapeMarkdown } from "discord.js";
+import { parseLocator, distanceKm } from "./geo.js";
 
 /**
  * Data modes that OpenWebRX receivers decode for /decode: the bot only shows what the receiver sends back.
@@ -238,4 +238,4 @@ class DecodeLog {
     }
 }
 
-module.exports = { DECODERS, tuning, DecodeLog, flag, utc };
+export { DECODERS, tuning, DecodeLog, flag, utc };

@@ -1,5 +1,5 @@
-const { MODES, bandFor, formatFrequency } = require("./bands");
-const { Canvas } = require("./png");
+import { MODES, bandFor, formatFrequency } from "./bands.js";
+import { Canvas } from "./png.js";
 
 /**
  * Waterfall pictures: a few seconds of the spectrum around the tuned frequency, from the receiver that is playing.
@@ -189,4 +189,4 @@ async function snapshot(session, span = null) {
     };
 }
 
-module.exports = { snapshot, render, capture, defaultSpan };
+export { snapshot, render, capture, defaultSpan };

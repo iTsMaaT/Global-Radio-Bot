@@ -229,4 +229,4 @@ function nextChannel(hz, direction, { step, offset }) {
     return Math.round(next * step + offset);
 }
 
-module.exports = { MODES, BANDS, PUSH_TO_TALK, isDigital, parseFrequency, bandFor, defaultMode, resolveMode, formatFrequency, channelGrid, nextChannel, kHz, MHz };
+export { MODES, BANDS, PUSH_TO_TALK, isDigital, parseFrequency, bandFor, defaultMode, resolveMode, formatFrequency, channelGrid, nextChannel, kHz, MHz };

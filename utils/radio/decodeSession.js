@@ -1,10 +1,10 @@
-const { ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } = require("discord.js");
-const embedGenerator = require("@utils/helpers/embedGenerator");
-const logger = require("@utils/log");
-const { Tuner } = require("./tuner");
-const { DecodeLog } = require("./decoders");
-const { encodePng } = require("./png");
-const { formatFrequency } = require("./bands");
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } from "discord.js";
+import embedGenerator from "#utils/helpers/embedGenerator.js";
+import logger from "#utils/log.js";
+import { Tuner } from "./tuner.js";
+import { DecodeLog } from "./decoders.js";
+import { encodePng } from "./png.js";
+import { formatFrequency } from "./bands.js";
 
 // The message is edited at most this often
 const EDIT_INTERVAL_MS = 5000;
@@ -294,4 +294,4 @@ class DecodeSession {
     }
 }
 
-module.exports = { DecodeSession, Picture, unRle };
+export { DecodeSession, Picture, unRle };

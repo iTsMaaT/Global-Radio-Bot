@@ -1,9 +1,9 @@
-const { SlashCommandBuilder, InteractionContextType, MessageFlags } = require("discord.js");
-const embedGenerator = require("@utils/helpers/embedGenerator");
-const config = require("@utils/config/configUtils");
-const { RadioSession } = require("@radio/session");
+import { SlashCommandBuilder, InteractionContextType, MessageFlags } from "discord.js";
+import embedGenerator from "#utils/helpers/embedGenerator.js";
+import config from "#utils/config/configUtils.js";
+import { RadioSession } from "#radio/session.js";
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder()
         .setName("volume")
         .setDescription("Show or change the radio volume")

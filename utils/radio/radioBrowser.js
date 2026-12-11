@@ -1,8 +1,8 @@
-const config = require("@utils/config/configUtils");
-const logger = require("@utils/log");
-const { getJson, request } = require("./http");
-const { distanceKm } = require("./geo");
-const wikidata = require("./wikidata");
+import config from "#utils/config/configUtils.js";
+import logger from "#utils/log.js";
+import { getJson, request } from "./http.js";
+import { distanceKm } from "./geo.js";
+import * as wikidata from "./wikidata.js";
 
 /**
  * Radio Browser (https://www.radio-browser.info): community directory of ~50 000 internet radio stations.
@@ -264,4 +264,4 @@ function countClick(uuid) {
         .catch((error) => logger.debug(`Radio Browser click not counted: ${error.message}`));
 }
 
-module.exports = { search, nearby, findByFrequency, byUuid, countClick, frequencyPattern, pseudoStation };
+export { search, nearby, findByFrequency, byUuid, countClick, frequencyPattern, pseudoStation };

@@ -96,4 +96,4 @@ class ImaAdpcmDecoder {
     }
 }
 
-module.exports = { ImaAdpcmDecoder };
+export { ImaAdpcmDecoder };

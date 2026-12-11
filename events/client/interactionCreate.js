@@ -1,8 +1,8 @@
-const { Events, MessageFlags, PermissionsBitField } = require("discord.js");
-const embedGenerator = require("@utils/helpers/embedGenerator");
-const config = require("@utils/config/configUtils");
-const { getPermissionArrayNames } = require("@functions/discordFunctions");
-const components = require("@radio/components");
+import { Events, MessageFlags, PermissionsBitField } from "discord.js";
+import embedGenerator from "#utils/helpers/embedGenerator.js";
+import config from "#utils/config/configUtils.js";
+import { getPermissionArrayNames } from "#functions/discordFunctions.js";
+import * as components from "#radio/components.js";
 
 /**
  * @param {Map<string, Record<string, number>>} cooldowns
@@ -14,7 +14,7 @@ function pruneCooldowns(cooldowns) {
         if (Object.values(entries).every((until) => until < now)) cooldowns.delete(userId);
 }
 
-module.exports = {
+export default {
     name: Events.InteractionCreate,
     once: false,
     log: false,

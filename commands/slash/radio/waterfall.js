@@ -1,10 +1,10 @@
-const { SlashCommandBuilder, InteractionContextType, MessageFlags } = require("discord.js");
-const embedGenerator = require("@utils/helpers/embedGenerator");
-const { RadioSession } = require("@radio/session");
-const { waterfallMessage } = require("@radio/components");
-const { UserError } = require("@radio/play");
+import { SlashCommandBuilder, InteractionContextType, MessageFlags } from "discord.js";
+import embedGenerator from "#utils/helpers/embedGenerator.js";
+import { RadioSession } from "#radio/session.js";
+import { waterfallMessage } from "#radio/components.js";
+import { UserError } from "#radio/play.js";
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder()
         .setName("waterfall")
         .setDescription("A picture of the spectrum around what's playing (a few seconds of the receiver's waterfall)")

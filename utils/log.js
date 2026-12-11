@@ -1,6 +1,6 @@
-const util = require("util");
-const { colorText, foregroundColor } = require("./functions/consoleColor.js");
-const getExactDate = require("@functions/getExactDate");
+import * as util from "util";
+import { colorText, foregroundColor } from "./functions/consoleColor.js";
+import getExactDate from "#functions/getExactDate.js";
 
 const COLORS = {
     ERROR: foregroundColor.red,
@@ -77,4 +77,4 @@ class Logger {
     }
 }
 
-module.exports = new Logger();
+export default new Logger();

@@ -1,10 +1,10 @@
-const { SlashCommandBuilder, InteractionContextType, MessageFlags } = require("discord.js");
-const embedGenerator = require("@utils/helpers/embedGenerator");
-const { RadioSession } = require("@radio/session");
-const { formatFrequency } = require("@radio/bands");
-const { nowPlayingMessage, stepSession, memberVoiceChannel, UserError } = require("@radio/play");
+import { SlashCommandBuilder, InteractionContextType, MessageFlags } from "discord.js";
+import embedGenerator from "#utils/helpers/embedGenerator.js";
+import { RadioSession } from "#radio/session.js";
+import { formatFrequency } from "#radio/bands.js";
+import { nowPlayingMessage, stepSession, memberVoiceChannel, UserError } from "#radio/play.js";
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder()
         .setName("seek")
         .setDescription("Move to the next station up or down the band, like a radio's seek button")

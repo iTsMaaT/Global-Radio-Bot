@@ -1,7 +1,7 @@
-const { SlashCommandBuilder } = require("discord.js");
-const embedGenerator = require("@utils/helpers/embedGenerator");
+import { SlashCommandBuilder } from "discord.js";
+import embedGenerator from "#utils/helpers/embedGenerator.js";
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder().setName("ping").setDescription("Check that the bot is alive"),
     category: "utils",
     guildOnly: false,

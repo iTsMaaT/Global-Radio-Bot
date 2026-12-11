@@ -1,6 +1,6 @@
-const logger = require("@utils/log");
-const { getJson } = require("./http");
-const { solarElevation, nextSunEvents } = require("./sun");
+import logger from "#utils/log.js";
+import { getJson } from "./http.js";
+import { solarElevation, nextSunEvents } from "./sun.js";
 
 /**
  * Shortwave propagation outlook: space weather from NOAA SWPC plus the sun's position at the listener,
@@ -171,4 +171,4 @@ function describeKp(kp) {
     return `storm (G${Math.min(5, Math.floor(kp) - 4)})`;
 }
 
-module.exports = { outlook, spaceWeather, usableRange, describeKp, BAND_GROUPS };
+export { outlook, spaceWeather, usableRange, describeKp, BAND_GROUPS };

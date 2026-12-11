@@ -1,17 +1,17 @@
-const { MessageFlags, AttachmentBuilder, PermissionFlagsBits } = require("discord.js");
-const embedGenerator = require("@utils/helpers/embedGenerator");
-const config = require("@utils/config/configUtils");
-const logger = require("@utils/log");
-const radioBrowser = require("./radioBrowser");
-const favorites = require("./favorites");
-const history = require("./history");
-const saved = require("./saved");
-const waterfall = require("./waterfall");
-const { RadioSession } = require("./session");
-const { DecodeSession } = require("./decodeSession");
-const { resolveMode, formatFrequency } = require("./bands");
-const { nowPlayingMessage, playStation, playSaved, stepSession, tune, UserError } = require("./play");
-const userStore = require("./userStore");
+import { MessageFlags, AttachmentBuilder, PermissionFlagsBits } from "discord.js";
+import embedGenerator from "#utils/helpers/embedGenerator.js";
+import config from "#utils/config/configUtils.js";
+import logger from "#utils/log.js";
+import * as radioBrowser from "./radioBrowser.js";
+import * as favorites from "./favorites.js";
+import * as history from "./history.js";
+import * as saved from "./saved.js";
+import * as waterfall from "./waterfall.js";
+import { RadioSession } from "./session.js";
+import { DecodeSession } from "./decodeSession.js";
+import { resolveMode, formatFrequency } from "./bands.js";
+import { nowPlayingMessage, playStation, playSaved, stepSession, tune, UserError } from "./play.js";
+import * as userStore from "./userStore.js";
 
 const VOLUME_STEP = 20;
 const WATERFALL_COOLDOWN_MS = 10000;
@@ -216,4 +216,4 @@ async function stopDecode(interaction) {
     return interaction.update(decode.render());
 }
 
-module.exports = { handle, saveFavorite, startScan, waterfallMessage };
+export { handle, saveFavorite, startScan, waterfallMessage };

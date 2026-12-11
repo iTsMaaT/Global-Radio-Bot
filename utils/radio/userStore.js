@@ -1,5 +1,5 @@
-const { getDb } = require("@utils/db");
-const logger = require("@utils/log");
+import { getDb } from "#utils/db.js";
+import logger from "#utils/log.js";
 
 /**
  * Per-user settings (saved location), in the users table of data/bot.db.
@@ -42,4 +42,4 @@ function clearLocation(userId) {
     return result.changes > 0;
 }
 
-module.exports = { getLocation, setLocation, clearLocation };
+export { getLocation, setLocation, clearLocation };

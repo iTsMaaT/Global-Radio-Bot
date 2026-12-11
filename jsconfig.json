@@ -1,11 +1,11 @@
 {
     "compilerOptions": {
         "paths": {
-            "@root/*": ["./*"],
-            "@functions/*": ["./utils/functions/*"],
-            "@utils/*": ["./utils/*"],
-            "@config/*": ["./utils/config/*"],
-            "@radio/*": ["./utils/radio/*"]
+            "#root/*": ["./*"],
+            "#functions/*": ["./utils/functions/*"],
+            "#utils/*": ["./utils/*"],
+            "#config/*": ["./utils/config/*"],
+            "#radio/*": ["./utils/radio/*"]
         }
     },
     "include": ["./**/*"]

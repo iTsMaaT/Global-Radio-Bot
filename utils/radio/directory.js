@@ -1,12 +1,12 @@
-const db = require("@utils/db");
-const config = require("@utils/config/configUtils");
-const logger = require("@utils/log");
-const { getText, getJson } = require("./http");
-const { distanceKm } = require("./geo");
-const { bandFor, isDigital } = require("./bands");
-const { profileCovers } = require("./openwebrx");
-const receiverStats = require("./receiverStats");
-const capabilities = require("./capabilities");
+import * as db from "#utils/db.js";
+import config from "#utils/config/configUtils.js";
+import logger from "#utils/log.js";
+import { getText, getJson } from "./http.js";
+import { distanceKm } from "./geo.js";
+import { bandFor, isDigital } from "./bands.js";
+import { profileCovers } from "./openwebrx.js";
+import * as receiverStats from "./receiverStats.js";
+import * as capabilities from "./capabilities.js";
 
 /**
  * @typedef {object} Receiver
@@ -344,4 +344,4 @@ function stats() {
     return { kiwisdr: kiwis.length, openwebrx: openWebRx.length, kiwiUpdated, openWebRxUpdated };
 }
 
-module.exports = { refresh, startAutoRefresh, findReceivers, covers, localRange, markFailed, searchReceivers, receiverByUrl, stats };
+export { refresh, startAutoRefresh, findReceivers, covers, localRange, markFailed, searchReceivers, receiverByUrl, stats };

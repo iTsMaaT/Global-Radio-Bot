@@ -1,7 +1,7 @@
-const { Events } = require("discord.js");
-const { RadioSession } = require("@radio/session");
+import { Events } from "discord.js";
+import { RadioSession } from "#radio/session.js";
 
-module.exports = {
+export default {
     name: Events.VoiceStateUpdate,
     once: false,
     log: false,

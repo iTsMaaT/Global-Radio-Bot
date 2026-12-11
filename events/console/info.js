@@ -1,9 +1,10 @@
-const formatDuration = require("@functions/formatDuration");
-const directory = require("@radio/directory");
-const { RadioSession } = require("@radio/session");
-const { formatFrequency } = require("@radio/bands");
+import pkg from "#root/package.json" with { type: "json" };
+import formatDuration from "#functions/formatDuration.js";
+import * as directory from "#radio/directory.js";
+import { RadioSession } from "#radio/session.js";
+import { formatFrequency } from "#radio/bands.js";
 
-module.exports = {
+export default {
     name: "info",
     /**
      * Prints the bot's state: uptime, guilds, receivers and what each voice session plays.
@@ -21,7 +22,7 @@ module.exports = {
         });
         console.logger([
             "Bot Information:",
-            `- Version: ${require("@root/package.json").version}`,
+            `- Version: ${pkg.version}`,
             `- Ping: ${client.ws.ping}ms`,
             `- Uptime: ${formatDuration(client.uptime ?? 0, false, true)}`,
             `- Server Count: ${client.guilds.cache.size}`,

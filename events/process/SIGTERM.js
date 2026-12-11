@@ -1,4 +1,7 @@
-module.exports = {
+import { RadioSession } from "#radio/session.js";
+import { close } from "#utils/db.js";
+
+export default {
     name: "SIGTERM",
     /**
      * Leaves every voice channel, closes the database and exits.
@@ -7,8 +10,8 @@ module.exports = {
      */
     async execute(client, logger) {
         logger.event("SIGTERM received, shutting down...");
-        require("@radio/session").RadioSession.destroyAll();
-        require("@utils/db").close();
+        RadioSession.destroyAll();
+        close();
         await client.destroy().catch(() => null);
         process.exit(0);
     },

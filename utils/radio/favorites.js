@@ -1,6 +1,6 @@
-const config = require("@utils/config/configUtils");
-const { getDb } = require("@utils/db");
-const saved = require("./saved");
+import config from "#utils/config/configUtils.js";
+import { getDb } from "#utils/db.js";
+import * as saved from "./saved.js";
 
 /**
  * Per-user favorites (favorites table of data/bot.db).
@@ -94,4 +94,4 @@ function remove(userId, id) {
     return getDb().prepare("DELETE FROM favorites WHERE user_id = ? AND id = ?").run(userId, id).changes > 0;
 }
 
-module.exports = { list, search, find, add, remove, maxFavorites };
+export { list, search, find, add, remove, maxFavorites };

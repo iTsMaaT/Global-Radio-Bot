@@ -1,5 +1,5 @@
-const config = require("@utils/config/configUtils");
-const { getJson } = require("./http");
+import config from "#utils/config/configUtils.js";
+import { getJson } from "./http.js";
 
 /**
  * @typedef {object} Place
@@ -138,4 +138,4 @@ function shortLabel(label) {
     return parts.length > 3 ? [parts[0], ...parts.slice(-2)].join(", ") : parts.join(", ");
 }
 
-module.exports = { distanceKm, parseCoordinates, parseLocator, resolvePlace, reverse, shortLabel };
+export { distanceKm, parseCoordinates, parseLocator, resolvePlace, reverse, shortLabel };
