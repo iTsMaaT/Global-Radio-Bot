@@ -50,13 +50,20 @@ The bot leaves when nobody has been in its channel for a minute (`radio.leaveWhe
 
 ## Setup
 
-Needs Node.js 22.18+. Audio goes through FFmpeg's libraries in process ([node-av](https://github.com/seydx/node-av)): `npm i` downloads them for your platform, no FFmpeg install needed.
+Needs Node.js 24+. Audio goes through FFmpeg's libraries in process ([node-av](https://github.com/seydx/node-av)): `npm i` downloads them for your platform, no FFmpeg install needed.
+
+The bot is written in TypeScript on [CommandKit](https://commandkit.dev), with slash commands declared through the [YangonKit](https://github.com/retrouser955/yangonkit) plugin (`$: SlashCommand()` / `$param()`).
 
 ```
 npm i
 cp .env.example_full .env   # then fill in TOKEN (and OWNER_ID), SERVER=prod or dev
-npm start
+npm run build
+npm start                   # or `npm run dev` to run from source with hot reload
 ```
+
+`npm run typecheck` and `npm run lint` check the code. CommandKit registers the slash commands globally when the bot starts.
+
+Layout: `src/app.ts` creates the client, `src/app/commands/(category)/` holds one file per slash command, `src/app/events/<event>/` the Discord event handlers, `src/app/commands/+global-middleware.ts` the checks every command goes through (startup, superuser mode, blacklist, bot permissions, cooldowns) and the error reply. Per-command cooldowns and required permissions are the `settings` export of each command file. `src/runtime/` has the process signals and console commands, `src/utils/` everything else.
 
 In the Discord developer portal, no privileged intents are needed (Guilds + Guild Voice States only). Invite with the `bot` and `applications.commands` scopes and the View Channel, Send Messages, Connect and Speak permissions.
 
@@ -64,7 +71,7 @@ Console commands (type in the terminal running the bot): `info`, `receivers` (re
 
 ### Without Discord
 
-`utils/radio/cli.js` lists receivers and records any frequency to a WAV file through the same receiver selection (for development and testing; recording isn't available in Discord):
+`src/utils/radio/cli.ts` lists receivers and records any frequency to a WAV file through the same receiver selection (for development and testing; recording isn't available in Discord). It runs the built copy, so `npm run build` first:
 
 ```
 npm run receivers -- 101.1 --location "Toronto"
@@ -74,9 +81,9 @@ npm run record -- 98.1 20 --location "Toronto" --out chfi.wav
 
 ## Configuration
 
-`utils/config/config.jsonc`, section `radio`: volumes, receiver list URLs and refresh intervals, how far an FM/VHF receiver may be (`maxLocalDistanceKm`), the OpenWebRX profile switching policy (`openWebRx.profileSwitch`: `alone` / `always` / `never`), the audio filter applied to receiver audio, how much a receiver's track record counts (`reliabilityWeightKm`), seek sensitivity (`seek`), scan dwell time, favorites/history limits, the EiBi URL, `/decode` limits and disabled decoders (`decode`), and so on.
+`src/utils/config/config.jsonc`, section `radio`: volumes, receiver list URLs and refresh intervals, how far an FM/VHF receiver may be (`maxLocalDistanceKm`), the OpenWebRX profile switching policy (`openWebRx.profileSwitch`: `alone` / `always` / `never`), the audio filter applied to receiver audio, how much a receiver's track record counts (`reliabilityWeightKm`), seek sensitivity (`seek`), scan dwell time, favorites/history limits, the EiBi URL, `/decode` limits and disabled decoders (`decode`), and so on.
 
-Data is stored in `data/bot.db` (SQLite, via Node's built-in `node:sqlite`, Node 22.13+): saved user locations, favorites, per-server history, receiver track records, the EiBi schedule and the probed OpenWebRX receiver cache (so restarts don't wait for probing). Old `users.json` / `openwebrx.json` files are imported automatically on first start and renamed to `*.json.migrated`.
+Data is stored in `data/bot.db` (SQLite, via Node's built-in `node:sqlite`): saved user locations, favorites, per-server history, receiver track records, the EiBi schedule and the probed OpenWebRX receiver cache (so restarts don't wait for probing). Old `users.json` / `openwebrx.json` files are imported automatically on first start and renamed to `*.json.migrated`.
 
 ## Responsible use
 

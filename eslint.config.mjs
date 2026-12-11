@@ -1,12 +1,13 @@
 import globals from "globals";
 import pluginJs from "@eslint/js";
+import tseslint from "typescript-eslint";
 
 
-/** @type {import('eslint').Linter.Config[]} */
-export default [
-    { files: ["**/*.js"], languageOptions: { sourceType: "module" } },
-    { languageOptions: { globals: globals.node } },
+export default tseslint.config(
+    { ignores: ["dist/", ".commandkit/", "commandkit-env.d.ts", "tinker*.js"] },
+    { languageOptions: { globals: globals.node, sourceType: "module" } },
     pluginJs.configs.recommended,
+    tseslint.configs.recommended,
     {
         rules: {
             indent: ["error", 4, {
@@ -17,6 +18,8 @@ export default [
             "prefer-const": "error",
             "no-undef": "off",
             "no-unused-vars": "off",
+            "@typescript-eslint/no-unused-vars": "off",
+            "@typescript-eslint/no-explicit-any": "off",
 
             "arrow-spacing": ["warn", {
                 before: true,
@@ -50,7 +53,8 @@ export default [
                 maxBOF: 0,
             }],
 
-            "no-shadow": ["error", {
+            "no-shadow": "off",
+            "@typescript-eslint/no-shadow": ["error", {
                 allow: ["err", "error", "e", "resolve", "reject", "buffer"],
             }],
 
@@ -67,8 +71,18 @@ export default [
 
             "space-in-parens": "error",
             "space-infix-ops": "error",
-            "spaced-comment": "error",
+            "spaced-comment": ["error", "always", { markers: ["/"] }],
             yoda: "error",
         },
     },
-];
+    // YangonKit: "$: SlashCommand()" labels, and empty entry handlers for commands with subcommands
+    {
+        files: ["src/app/commands/**/*.ts"],
+        rules: {
+            "no-labels": "off",
+            "no-unused-labels": "off",
+            "no-empty-function": "off",
+            "@typescript-eslint/no-empty-function": "off",
+        },
+    },
+);

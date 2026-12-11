@@ -2,38 +2,36 @@
   "name": "global-radio-bot",
   "version": "1.0.0",
   "description": "Discord bot that plays real radio in voice channels: longwave, mediumwave (AM), shortwave, FM, VHF/UHF through public KiwiSDR and OpenWebRX receivers, plus ~50k internet radio stations",
-  "main": "index.js",
   "type": "module",
   "engines": {
-    "node": ">=22.18.0"
+    "node": ">=24"
   },
   "scripts": {
-    "start": "node --no-deprecation --disable-warning=ExperimentalWarning index.js",
-    "start:dev": "node --trace-deprecation --trace-warnings --disable-warning=ExperimentalWarning index.js",
-    "lint": "npx eslint --no-fix .",
-    "receivers": "node ./utils/radio/cli.js receivers",
-    "record": "node ./utils/radio/cli.js record",
+    "dev": "commandkit dev",
+    "build": "commandkit build",
+    "start": "commandkit start",
+    "typecheck": "tsc -p .",
+    "lint": "eslint --no-fix .",
+    "receivers": "node ./dist/utils/radio/cli.js receivers",
+    "record": "node ./dist/utils/radio/cli.js record",
     "updateall": "npx npm-check-updates -u && npm i"
   },
   "author": "iTsMaaT",
   "license": "MIT",
   "dependencies": {
     "@discordjs/voice": "^0.19.2",
+    "commandkit": "^1.2.6",
     "discord.js": "^14.27.0",
-    "dotenv": "^17.4.2",
     "node-av": "^7.1.0",
-    "opusscript": "^0.0.8"
+    "opusscript": "^0.0.8",
+    "yangonkit": "^2.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
     "eslint": "^10.11.0",
-    "globals": "^17.12.0"
-  },
-  "imports": {
-    "#root/*": "./*",
-    "#functions/*": "./utils/functions/*",
-    "#utils/*": "./utils/*",
-    "#config/*": "./utils/config/*",
-    "#radio/*": "./utils/radio/*"
+    "globals": "^17.12.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0"
   }
 }

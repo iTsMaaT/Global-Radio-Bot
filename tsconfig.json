@@ -1,0 +1,24 @@
+{
+    "compilerOptions": {
+        "target": "ES2023",
+        "lib": ["ES2023"],
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "types": ["node"],
+        "strict": true,
+        "useUnknownInCatchVariables": false,
+        "noEmit": true,
+        "skipLibCheck": true,
+        "isolatedModules": true,
+        "resolveJsonModule": true,
+        "esModuleInterop": true,
+        "forceConsistentCasingInFileNames": true,
+        "allowUnusedLabels": true,
+        "jsx": "react-jsx",
+        "jsxImportSource": "commandkit",
+        // discord.js ships separate ESM and CJS declarations; CommandKit (CJS) sees the CJS ones, so use those everywhere
+        // or the same classes count as two different types
+        "paths": { "discord.js": ["./node_modules/discord.js/typings/index.d.ts"] }
+    },
+    "include": ["src", "commandkit.config.ts", "commandkit-env.d.ts", "yangonkit-env.d.ts", "node-globals.d.ts"]
+}
