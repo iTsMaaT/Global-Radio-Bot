@@ -316,7 +316,7 @@ function failureGroup(url: string): string {
  */
 function markFailed(url: string, reason?: Error) {
     failures.set(url, Date.now());
-    if (reason && /network error|non-101|ECONN|ETIMEDOUT|ENOTFOUND/i.test(reason.message)) failures.set(failureGroup(url), Date.now());
+    if (reason && /network error|non-101|ECONN|ETIMEDOUT|ENOTFOUND|timed out/i.test(reason.message)) failures.set(failureGroup(url), Date.now());
 }
 
 /**
@@ -345,4 +345,4 @@ function stats(): { kiwisdr: number, openwebrx: number, kiwiUpdated: number, ope
     return { kiwisdr: kiwis.length, openwebrx: openWebRx.length, kiwiUpdated, openWebRxUpdated };
 }
 
-export { refresh, startAutoRefresh, findReceivers, covers, localRange, markFailed, searchReceivers, receiverByUrl, stats };
+export { refresh, startAutoRefresh, findReceivers, covers, localRange, markFailed, failureGroup, searchReceivers, receiverByUrl, stats };

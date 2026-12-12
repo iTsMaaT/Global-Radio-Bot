@@ -7,6 +7,8 @@ const KEEPALIVE_MS = 5000;
 const WF_BINS = 1024;
 // Waterfall settings are sent once the receiver described itself, or after this long anyway
 const WF_SETUP_MS = 1500;
+// A connection that fails after this long without opening timed out (rather than being refused)
+const UNREACHABLE_AFTER_MS = 5000;
 
 /**
  * Receiver URL -> websocket URL. Without a port: 8073 for bare host names and proxy.kiwisdr.com, else the scheme's port.
@@ -74,14 +76,22 @@ class KiwiSdrClient extends EventEmitter {
         const ws = new WebSocket(websocketUrl(this.url, this.timestamp));
         ws.binaryType = "arraybuffer";
         this.ws = ws;
+        const startedAt = Date.now();
+        let opened = false;
 
         ws.addEventListener("open", () => {
+            opened = true;
             this.send("SET auth t=kiwi p=");
             this.send(`SERVER DE CLIENT ${ident} SND`);
             this.send(`SET ident_user=${ident}`);
         });
         ws.addEventListener("message", (event) => this.onMessage(Buffer.from(event.data)));
-        ws.addEventListener("error", (event) => this.finish(new Error(event.message || "connection failed")));
+        ws.addEventListener("error", (event) => {
+            // No answer at all for seconds: the address itself is unreachable (down, or blocking the bot), not just
+            // this receiver refusing (which a relay answers right away)
+            const timedOut = !opened && Date.now() - startedAt >= UNREACHABLE_AFTER_MS;
+            this.finish(new Error(timedOut ? "the receiver didn't answer (timed out)" : event.message || "connection failed"));
+        });
         ws.addEventListener("close", () => this.finish(new Error("the receiver closed the connection")));
     }
 

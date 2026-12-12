@@ -16,6 +16,10 @@ const PARALLEL = 3;
 const DECISION_GRACE_MS = 1200;
 // Digital voice is silent between transmissions: silence is sent instead so the voice connection keeps playing
 const SILENCE_TICK_MS = 100;
+// Receivers behind a shared relay (proxy.kiwisdr.com): one tried at a time per tuner, and new connections through the
+// relay at least this far apart across the whole bot. Its server bans addresses that connect too often.
+const RELAY_GAP_MS = 2000;
+const relayLastConnect: Map<string, number> = new Map();
 
 /**
  * Plays a frequency from a list of receivers (best first): connects to the first few at once, keeps the best ranked
@@ -43,6 +47,7 @@ class Tuner extends EventEmitter {
     declare client: import("./pool").Lease | null;
     declare pending: Map<import("./pool").Lease, { receiver: import("./directory").Candidate, rank: number, gotAudio: boolean, profile: string | null, timer: NodeJS.Timeout }>;
     declare decisionTimer: any;
+    declare relayTimer: NodeJS.Timeout | null;
     declare stopped: boolean;
     declare lastAudio: number;
     declare profile: string | null;
@@ -81,6 +86,7 @@ class Tuner extends EventEmitter {
         
         this.pending = new Map();
         this.decisionTimer = null;
+        this.relayTimer = null;
         this.stopped = false;
         this.lastAudio = 0;
         /** @type Band profile the OpenWebRX receiver was switched to */
@@ -110,20 +116,52 @@ class Tuner extends EventEmitter {
         }
     }
 
-    /** Connects to more receivers until PARALLEL are being tried, or gives up when there are none left. */
+    /**
+     * Connects to more receivers until PARALLEL are being tried, or gives up when there are none left.
+     * Receivers behind a busy relay wait their turn: the ones after them go first.
+     */
     launch() {
+        clearTimeout(this.relayTimer);
+        this.relayTimer = null;
         if (this.stopped || this.client) return;
-        while (this.pending.size < PARALLEL && this.candidates.length && this.tries < this.maxTries) {
-            const { receiver, rank } = this.candidates.shift()!;
+        let retryIn = Infinity;
+        for (let i = 0; this.pending.size < PARALLEL && i < this.candidates.length && this.tries < this.maxTries;) {
+            const { receiver, rank } = this.candidates[i];
             // Retuned since the list was made: skip receivers that don't reach the new frequency
-            if (!directory.covers(receiver, this.frequency, this.mode)) continue;
+            if (!directory.covers(receiver, this.frequency, this.mode)) {
+                this.candidates.splice(i, 1);
+                continue;
+            }
+            const wait = this.relayWait(receiver);
+            if (wait > 0) {
+                retryIn = Math.min(retryIn, wait);
+                i++;
+                continue;
+            }
+            this.candidates.splice(i, 1);
             if (!this.connect(receiver, rank)) continue;
             this.tries++;
         }
-        if (!this.pending.size) {
+        // Waiting for the relay's gap (a busy relay is retried when its receiver closes)
+        if (retryIn !== Infinity && this.pending.size < PARALLEL) this.relayTimer = setTimeout(() => this.launch(), retryIn);
+        if (!this.pending.size && !this.relayTimer) {
             const summary = this.errors.slice(-3).map((error) => `${error.receiver}: ${error.reason}`).join("; ");
             this.end(new Error(this.errors.length ? `no receiver worked (${summary})` : "no receiver covers this frequency right now"));
         }
+    }
+
+    /**
+     * How long to wait before connecting to this receiver because of its relay: 0 (no relay, or free), Infinity (this
+     * tuner is already trying a receiver behind it) or the rest of the gap since the bot's last connection through it.
+     * @param receiver
+     */
+    relayWait(receiver: import("./directory").Candidate): number {
+        const group = directory.failureGroup(receiver.url);
+        if (group === receiver.url) return 0;
+        // Joining a connection the bot already has opens nothing
+        if (pool.shareable(receiver.url, { frequency: this.frequency, mode: this.mode, secondary: this.secondary })) return 0;
+        if ([...this.pending.values()].some((entry) => directory.failureGroup(entry.receiver.url) === group)) return Infinity;
+        return Math.max(0, (relayLastConnect.get(group) ?? 0) + RELAY_GAP_MS - Date.now());
     }
 
     /**
@@ -138,6 +176,8 @@ class Tuner extends EventEmitter {
             this.errors.push({ receiver: receiver.name, reason: refused });
             return false;
         }
+        const group = directory.failureGroup(receiver.url);
+        if (group !== receiver.url && !pool.shareable(receiver.url, tuning)) relayLastConnect.set(group, Date.now());
         const client = pool.acquire(receiver, tuning);
         const entry = { receiver, rank, gotAudio: false, profile: null as string | null, timer: setTimeout(() => client.finish(new Error("no audio received")), FIRST_AUDIO_TIMEOUT_MS) };
         this.pending.set(client, entry);
@@ -275,6 +315,7 @@ class Tuner extends EventEmitter {
         clearInterval(this.stallTimer);
         clearInterval(this.silenceTimer);
         clearTimeout(this.decisionTimer);
+        clearTimeout(this.relayTimer);
         this.emit("end", reason);
     }
 
