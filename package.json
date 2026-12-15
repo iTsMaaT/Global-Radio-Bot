@@ -1,6 +1,6 @@
 {
   "name": "global-radio-bot",
-  "version": "1.0.0",
+  "version": "1.0.0+",
   "description": "Discord bot that plays real radio in voice channels: longwave, mediumwave (AM), shortwave, FM, VHF/UHF through public KiwiSDR and OpenWebRX receivers, plus ~50k internet radio stations",
   "type": "module",
   "engines": {

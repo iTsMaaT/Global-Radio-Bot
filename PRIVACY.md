@@ -35,6 +35,7 @@ To do its job, the bot sends some data to these services:
 - **Wikidata** and **Radio Browser** (radio-browser.info) get a frequency and an approximate position, to find the stations broadcasting there. Radio Browser is also told when one of its stations is played.
 - **Public KiwiSDR and OpenWebRX receivers**, run by volunteers, get the frequency to tune. They see the bot's server, not you.
 - **Internet radio stations** see the bot's server connecting to their stream, not you.
+- **SatNOGS** (network.satnogs.org) gets the satellite asked for with `/sat`. Your location isn't sent: the bot picks the ground station closest to you itself.
 
 No Discord user ID is sent to these services.
 

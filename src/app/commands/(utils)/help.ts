@@ -21,6 +21,7 @@ export default async function help({ interaction }: ChatInputCommandContext) {
             "`/preset` — famous signals: UVB-76, time stations, aviation weather...",
             "`/seek` · `/scan start` — next station up/down the band, or hop through every signal (also ⏪ ◀️ ▶️ ⏩ 🔎 buttons)",
             "`/waterfall` — a picture of the spectrum around what's playing",
+            "`/sat listen ISS` · `/sat pictures` — recordings of real satellite passes and Meteor weather pictures, posted in the chat (SatNOGS, no voice channel needed)",
             "`/receivers 6070` — which receivers cover a frequency (with their track record)",
             "",
             "**What to listen to**",

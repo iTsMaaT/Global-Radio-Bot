@@ -143,6 +143,23 @@ A few things apply to every over-the-air signal:
 - FT8 and SSTV were confirmed live, and APRS from raw receiver output. Weather fax and NAVTEX were not confirmed live during development (no transmission started while testing).
 - Server admins can turn decoders off in the config (`radio.decode.disabled`).
 
+## Satellites (`/sat`)
+
+[SatNOGS](https://network.satnogs.org) is a network of volunteer ground stations that record satellite passes and publish them. `/sat listen` posts the latest recording of a satellite as an audio file, and `/sat pictures` posts the pictures a ground station decoded. Both answer in the chat: no voice channel is needed.
+
+| Satellite | What you hear / see |
+| --- | --- |
+| **ISS** | FM voice repeater, APRS packets, crew contacts with schools; SSTV pictures during events |
+| **SO-50, AO-91, AO-85, AO-27, PO-101** | FM voice repeaters: hams talking through the satellite for a few minutes |
+| **AO-7, FO-29, AO-73** | Linear transponders: SSB and CW contacts, telemetry |
+| **Meteor-M N2-3, N2-4** | Weather pictures (LRPT). The audio is just digital noise: use `/sat pictures` |
+| Any other satellite | Give its NORAD catalog number |
+
+- **These are recordings of past passes, not live.** A pass lasts about 5–15 minutes, usually a 1–5 MB file. When the recording is too big to attach in that server, the bot links to it on SatNOGS instead.
+- With your location (`/location set` or the `location` option), the bot picks the ground station closest to you among the last day's passes. Otherwise it picks the newest recording.
+- Only passes a volunteer marked as good, with a signal on the waterfall, are played. Even then, some recordings are mostly noise with short bursts of signal.
+- Weather pictures only exist when a ground station with the right setup decoded the pass.
+
 ## Internet radio
 
 | | |
